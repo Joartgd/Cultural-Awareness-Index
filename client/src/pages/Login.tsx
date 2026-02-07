@@ -27,7 +27,7 @@ export default function Login() {
       if (res.ok) {
         const data = await res.json();
         sessionStorage.setItem("admin_token", data.token);
-        setLocation("/dashboard");
+        window.location.href = "/dashboard";
       } else {
         setError("كلمة المرور غير صحيحة");
       }
