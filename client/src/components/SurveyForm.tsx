@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useLocation } from "wouter";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useSurvey } from "@/lib/survey-store";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ const formSchema = z.object({
   gender: z.enum(["ذكر", "انثى"], { required_error: "مطلوب" }),
   age: z.string({ required_error: "مطلوب" }),
   region: z.string({ required_error: "مطلوب" }),
+  city: z.string().min(1, "مطلوب"),
   knowledgeLevel: z.string({ required_error: "مطلوب" }),
   identityRepresentation: z.string({ required_error: "مطلوب" }),
   mostImportantHabit: z.string({ required_error: "مطلوب" }),
@@ -56,6 +58,7 @@ const formSchema = z.object({
 export function SurveyForm() {
   const [, setLocation] = useLocation();
   const { addResponse } = useSurvey();
+  const [showOtherCity, setShowOtherCity] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -180,6 +183,80 @@ export function SurveyForm() {
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>من أي مدينة؟ <span className="text-destructive">*</span></FormLabel>
+                    {!showOtherCity ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOtherCity(true);
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-background">
+                            <SelectValue placeholder="اختر المدينة" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="الرياض">الرياض</SelectItem>
+                          <SelectItem value="جدة">جدة</SelectItem>
+                          <SelectItem value="مكة المكرمة">مكة المكرمة</SelectItem>
+                          <SelectItem value="المدينة المنورة">المدينة المنورة</SelectItem>
+                          <SelectItem value="الدمام">الدمام</SelectItem>
+                          <SelectItem value="الخبر">الخبر</SelectItem>
+                          <SelectItem value="الظهران">الظهران</SelectItem>
+                          <SelectItem value="الطائف">الطائف</SelectItem>
+                          <SelectItem value="تبوك">تبوك</SelectItem>
+                          <SelectItem value="بريدة">بريدة</SelectItem>
+                          <SelectItem value="حائل">حائل</SelectItem>
+                          <SelectItem value="أبها">أبها</SelectItem>
+                          <SelectItem value="خميس مشيط">خميس مشيط</SelectItem>
+                          <SelectItem value="نجران">نجران</SelectItem>
+                          <SelectItem value="جازان">جازان</SelectItem>
+                          <SelectItem value="ينبع">ينبع</SelectItem>
+                          <SelectItem value="الجبيل">الجبيل</SelectItem>
+                          <SelectItem value="الأحساء">الأحساء</SelectItem>
+                          <SelectItem value="القطيف">القطيف</SelectItem>
+                          <SelectItem value="عرعر">عرعر</SelectItem>
+                          <SelectItem value="سكاكا">سكاكا</SelectItem>
+                          <SelectItem value="الباحة">الباحة</SelectItem>
+                          <SelectItem value="__other__">أخرى (اكتب اسم المدينة)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input 
+                            placeholder="اكتب اسم المدينة..." 
+                            {...field} 
+                            className="bg-background flex-1"
+                          />
+                        </FormControl>
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => {
+                            setShowOtherCity(false);
+                            field.onChange("");
+                          }}
+                        >
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
             </CardContent>
           </Card>
         </motion.div>

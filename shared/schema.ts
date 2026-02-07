@@ -10,6 +10,7 @@ export const surveyResponses = pgTable("survey_responses", {
   gender: text("gender").notNull(),
   age: text("age").notNull(),
   region: text("region").notNull(),
+  city: text("city").notNull(),
   knowledgeLevel: text("knowledge_level").notNull(),
   identityRepresentation: text("identity_representation").notNull(),
   mostImportantHabit: text("most_important_habit").notNull(),

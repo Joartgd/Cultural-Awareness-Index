@@ -50,6 +50,7 @@ export default function Dashboard() {
                     <TableHead className="text-right">الجنس</TableHead>
                     <TableHead className="text-right">العمر</TableHead>
                     <TableHead className="text-right">المنطقة</TableHead>
+                    <TableHead className="text-right">المدينة</TableHead>
                     <TableHead className="text-right">مستوى المعرفة</TableHead>
                     <TableHead className="text-right">أهم عادة</TableHead>
                   </TableRow>
@@ -57,7 +58,7 @@ export default function Dashboard() {
                 <TableBody>
                   {responses.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                         لا توجد مشاركات حتى الآن
                       </TableCell>
                     </TableRow>
@@ -69,6 +70,7 @@ export default function Dashboard() {
                         <TableCell>{response.gender}</TableCell>
                         <TableCell>{response.age}</TableCell>
                         <TableCell>{response.region}</TableCell>
+                        <TableCell>{response.city}</TableCell>
                         <TableCell>{response.knowledgeLevel}</TableCell>
                         <TableCell>{response.mostImportantHabit}</TableCell>
                       </TableRow>

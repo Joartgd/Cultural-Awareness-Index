@@ -56,6 +56,7 @@ export async function registerRoutes(
         gender: "الجنس",
         age: "العمر",
         region: "المنطقة",
+        city: "المدينة",
         knowledgeLevel: "مستوى المعرفة",
         identityRepresentation: "تمثيل الهوية",
         mostImportantHabit: "أهم عادة",
