@@ -66,9 +66,13 @@ export function SurveyForm() {
     }
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    addResponse(values);
-    setLocation("/success");
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await addResponse(values);
+      setLocation("/success");
+    } catch (error) {
+      console.error("Submit error:", error);
+    }
   }
 
   const fadeIn = {
