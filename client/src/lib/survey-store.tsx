@@ -2,26 +2,43 @@ import { createContext, useContext, ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { SurveyResponse } from "@shared/schema";
 
+function getAdminToken(): string | null {
+  return sessionStorage.getItem("admin_token");
+}
+
 interface SurveyContextType {
   responses: SurveyResponse[];
   isLoading: boolean;
+  isAuthenticated: boolean;
   addResponse: (data: Omit<SurveyResponse, "id" | "timestamp">) => Promise<SurveyResponse>;
   exportToExcel: () => void;
   responseCount: number;
+  logout: () => void;
 }
 
 const SurveyContext = createContext<SurveyContextType | undefined>(undefined);
 
 export function SurveyProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  const token = getAdminToken();
+  const isAuthenticated = !!token;
 
   const { data: responses = [], isLoading } = useQuery<SurveyResponse[]>({
     queryKey: ["/api/survey"],
     queryFn: async () => {
-      const res = await fetch("/api/survey");
+      const adminToken = getAdminToken();
+      if (!adminToken) return [];
+      const res = await fetch("/api/survey", {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (res.status === 401) {
+        sessionStorage.removeItem("admin_token");
+        return [];
+      }
       if (!res.ok) throw new Error("Failed to fetch responses");
       return res.json();
     },
+    enabled: isAuthenticated,
   });
 
   const mutation = useMutation({
@@ -47,16 +64,26 @@ export function SurveyProvider({ children }: { children: ReactNode }) {
   };
 
   const exportToExcel = () => {
-    window.open("/api/survey/export", "_blank");
+    const adminToken = getAdminToken();
+    if (!adminToken) return;
+    window.open(`/api/survey/export?token=${adminToken}`, "_blank");
+  };
+
+  const logout = () => {
+    sessionStorage.removeItem("admin_token");
+    queryClient.invalidateQueries({ queryKey: ["/api/survey"] });
+    window.location.href = "/";
   };
 
   return (
-    <SurveyContext.Provider value={{ 
-      responses, 
-      isLoading, 
-      addResponse, 
-      exportToExcel, 
-      responseCount: responses.length 
+    <SurveyContext.Provider value={{
+      responses,
+      isLoading,
+      isAuthenticated,
+      addResponse,
+      exportToExcel,
+      responseCount: responses.length,
+      logout,
     }}>
       {children}
     </SurveyContext.Provider>

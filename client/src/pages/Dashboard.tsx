@@ -2,11 +2,11 @@ import { useSurvey } from "@/lib/survey-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { FileDown, ArrowLeft, Loader2 } from "lucide-react";
+import { FileDown, ArrowLeft, Loader2, LogOut } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Dashboard() {
-  const { responses, isLoading, exportToExcel } = useSurvey();
+  const { responses, isLoading, exportToExcel, logout } = useSurvey();
 
   return (
     <div className="min-h-screen bg-background p-8">
@@ -27,6 +27,10 @@ export default function Dashboard() {
             <Button onClick={exportToExcel} className="gap-2 bg-green-600 hover:bg-green-700 text-white" disabled={responses.length === 0}>
               <FileDown className="w-4 h-4" />
               تصدير لملف Excel
+            </Button>
+            <Button onClick={logout} variant="destructive" className="gap-2">
+              <LogOut className="w-4 h-4" />
+              تسجيل خروج
             </Button>
           </div>
         </div>

@@ -1,14 +1,34 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertSurveySchema } from "@shared/schema";
 import { fromError } from "zod-validation-error";
 import XLSX from "xlsx";
 
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+
+function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const authHeader = req.headers.authorization;
+  const queryToken = req.query.token as string | undefined;
+  
+  if (authHeader === `Bearer ${ADMIN_PASSWORD}` || queryToken === ADMIN_PASSWORD) {
+    return next();
+  }
+  return res.status(401).json({ message: "غير مصرح" });
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  app.post("/api/admin/login", async (req, res) => {
+    const { password } = req.body;
+    if (password === ADMIN_PASSWORD) {
+      return res.json({ success: true, token: ADMIN_PASSWORD });
+    }
+    return res.status(401).json({ message: "كلمة المرور غير صحيحة" });
+  });
 
   app.post("/api/survey", async (req, res) => {
     try {
@@ -25,7 +45,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/survey", async (_req, res) => {
+  app.get("/api/survey", requireAdmin, async (_req, res) => {
     try {
       const responses = await storage.getAllSurveyResponses();
       return res.json(responses);
@@ -45,7 +65,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/survey/export", async (_req, res) => {
+  app.get("/api/survey/export", requireAdmin, async (_req, res) => {
     try {
       const responses = await storage.getAllSurveyResponses();
       
