@@ -1,16 +1,126 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertSurveySchema } from "@shared/schema";
+import { fromError } from "zod-validation-error";
+import * as XLSX from "xlsx";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post("/api/survey", async (req, res) => {
+    try {
+      const parsed = insertSurveySchema.safeParse(req.body);
+      if (!parsed.success) {
+        const validationError = fromError(parsed.error);
+        return res.status(400).json({ message: validationError.toString() });
+      }
+      const response = await storage.createSurveyResponse(parsed.data);
+      return res.status(201).json(response);
+    } catch (error: any) {
+      console.error("Error creating survey response:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء حفظ البيانات" });
+    }
+  });
+
+  app.get("/api/survey", async (_req, res) => {
+    try {
+      const responses = await storage.getAllSurveyResponses();
+      return res.json(responses);
+    } catch (error: any) {
+      console.error("Error fetching survey responses:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء جلب البيانات" });
+    }
+  });
+
+  app.get("/api/survey/count", async (_req, res) => {
+    try {
+      const count = await storage.getSurveyResponseCount();
+      return res.json({ count });
+    } catch (error: any) {
+      console.error("Error getting count:", error);
+      return res.status(500).json({ message: "حدث خطأ" });
+    }
+  });
+
+  app.get("/api/survey/export", async (_req, res) => {
+    try {
+      const responses = await storage.getAllSurveyResponses();
+      
+      const arabicHeaders: Record<string, string> = {
+        id: "المعرف",
+        timestamp: "التاريخ",
+        email: "البريد الإلكتروني",
+        gender: "الجنس",
+        age: "العمر",
+        region: "المنطقة",
+        knowledgeLevel: "مستوى المعرفة",
+        identityRepresentation: "تمثيل الهوية",
+        mostImportantHabit: "أهم عادة",
+        understandingScore: "فهم العادات",
+        coffeeReasonScore: "فهم رمز القهوة",
+        educationScore: "تقييم التعليم والإعلام",
+        knowledgeSource: "مصدر المعرفة",
+        habitsDisappearing: "اختفاء العادات",
+        newGenInterest: "اهتمام الجيل الجديد",
+        participatedInEvent: "مشاركة في فعاليات",
+        visualsAttractive: "جاذبية العرض البصري",
+        preferredVisualStyle: "الأسلوب البصري المفضل",
+        preferredCulturalElement: "العنصر الثقافي المفضل",
+        preservationMethod: "طريقة الحفاظ",
+        visualContentOpinion: "رأي المحتوى البصري",
+        regionalStoriesInterest: "الاهتمام بقصص المناطق",
+        transmissionImportance: "أهمية نقل الثقافة",
+        touristClarity: "وضوح الثقافة للسياح",
+        touristConfusion: "ما يربك السائح",
+        touristAttraction: "ما يلفت السائح",
+        touristExperienceReal: "واقعية تجربة السائح",
+        touristIntroductionMethod: "طريقة تعريف السائح",
+        touristVisualImportance: "أهمية العرض البصري للسياح",
+        storyExperienceLink: "ربط القصة بالتجربة",
+        newGenMissing: "ما ينقص الجيل الجديد",
+        touristMustKnow: "ما يجب أن يعرفه السائح",
+      };
+
+      const mappedData = responses.map((r) => {
+        const row: Record<string, any> = {};
+        for (const [key, value] of Object.entries(r)) {
+          const header = arabicHeaders[key] || key;
+          row[header] = value instanceof Date ? value.toLocaleDateString('ar-SA') : value;
+        }
+        return row;
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(mappedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "الإجابات");
+
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="survey_responses.xlsx"`);
+      return res.send(buffer);
+    } catch (error: any) {
+      console.error("Error exporting:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء تصدير الملف" });
+    }
+  });
+
+  app.post("/api/excel/save", async (req, res) => {
+    try {
+      const { filename, data } = req.body;
+      if (!filename || !data) {
+        return res.status(400).json({ message: "filename and data required" });
+      }
+      const result = await storage.saveExcelFile(filename, data);
+      return res.status(201).json(result);
+    } catch (error: any) {
+      console.error("Error saving excel:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء حفظ الملف" });
+    }
+  });
 
   return httpServer;
 }

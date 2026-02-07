@@ -1,38 +1,52 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { drizzle } from "drizzle-orm/node-postgres";
+import pg from "pg";
+import { eq } from "drizzle-orm";
+import {
+  surveyResponses,
+  excelFiles,
+  type InsertSurveyResponse,
+  type SurveyResponse,
+  type ExcelFile,
+} from "@shared/schema";
 
-// modify the interface with any CRUD methods
-// you might need
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+export const db = drizzle(pool);
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createSurveyResponse(data: InsertSurveyResponse): Promise<SurveyResponse>;
+  getAllSurveyResponses(): Promise<SurveyResponse[]>;
+  getSurveyResponseCount(): Promise<number>;
+  saveExcelFile(filename: string, data: string): Promise<ExcelFile>;
+  getLatestExcelFile(): Promise<ExcelFile | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async createSurveyResponse(data: InsertSurveyResponse): Promise<SurveyResponse> {
+    const [result] = await db.insert(surveyResponses).values(data).returning();
+    return result;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getAllSurveyResponses(): Promise<SurveyResponse[]> {
+    return await db.select().from(surveyResponses).orderBy(surveyResponses.timestamp);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getSurveyResponseCount(): Promise<number> {
+    const results = await db.select().from(surveyResponses);
+    return results.length;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async saveExcelFile(filename: string, data: string): Promise<ExcelFile> {
+    const [result] = await db.insert(excelFiles).values({ filename, data }).returning();
+    return result;
+  }
+
+  async getLatestExcelFile(): Promise<ExcelFile | undefined> {
+    const results = await db.select().from(excelFiles).orderBy(excelFiles.uploadedAt);
+    return results[results.length - 1];
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
