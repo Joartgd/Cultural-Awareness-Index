@@ -67,6 +67,7 @@ export function SurveyForm() {
   const [, setLocation] = useLocation();
   const { addResponse } = useSurvey();
   const [showOtherCity, setShowOtherCity] = useState(false);
+  const [showOther, setShowOther] = useState<Record<string, boolean>>({});
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -384,21 +385,39 @@ export function SurveyForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>تعرفت على العادات السعودية بشكل اساسي من :</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="bg-background">
-                          <SelectValue placeholder="المصدر" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="العائلة">العائلة</SelectItem>
-                        <SelectItem value="المدرسة \ الجامعة">المدرسة \ الجامعة</SelectItem>
-                        <SelectItem value="العمل">العمل</SelectItem>
-                        <SelectItem value="السوشال ميديا">السوشال ميديا</SelectItem>
-                        <SelectItem value="التجارب الواقعية">التجارب الواقعية</SelectItem>
-                        <SelectItem value="أخرى">أخرى</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {!showOther.knowledgeSource ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOther(prev => ({ ...prev, knowledgeSource: true }));
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="bg-background">
+                            <SelectValue placeholder="المصدر" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="العائلة">العائلة</SelectItem>
+                          <SelectItem value="المدرسة \ الجامعة">المدرسة \ الجامعة</SelectItem>
+                          <SelectItem value="العمل">العمل</SelectItem>
+                          <SelectItem value="السوشال ميديا">السوشال ميديا</SelectItem>
+                          <SelectItem value="التجارب الواقعية">التجارب الواقعية</SelectItem>
+                          <SelectItem value="__other__">أخرى</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input placeholder="اكتب السبب..." {...field} className="bg-background flex-1" />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="sm" onClick={() => { setShowOther(prev => ({ ...prev, knowledgeSource: false })); field.onChange(""); }}>
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -498,16 +517,34 @@ export function SurveyForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>أي أسلوب بصري تفضله لعرض الثقافة السعودية؟</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="اختر الاسلوب" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        <SelectItem value="تصوير واقعي">تصوير واقعي</SelectItem>
-                        <SelectItem value="فيديو قصير">فيديو قصير</SelectItem>
-                        <SelectItem value="تصميم جرافيكي">تصميم جرافيكي</SelectItem>
-                        <SelectItem value="إنفوجرافيك">إنفوجرافيك</SelectItem>
-                        <SelectItem value="أخرى">أخرى</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {!showOther.preferredVisualStyle ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOther(prev => ({ ...prev, preferredVisualStyle: true }));
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="اختر الاسلوب" /></SelectTrigger></FormControl>
+                        <SelectContent>
+                          <SelectItem value="تصوير واقعي">تصوير واقعي</SelectItem>
+                          <SelectItem value="فيديو قصير">فيديو قصير</SelectItem>
+                          <SelectItem value="تصميم جرافيكي">تصميم جرافيكي</SelectItem>
+                          <SelectItem value="إنفوجرافيك">إنفوجرافيك</SelectItem>
+                          <SelectItem value="__other__">أخرى</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input placeholder="اكتب الأسلوب..." {...field} className="bg-background flex-1" />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="sm" onClick={() => { setShowOther(prev => ({ ...prev, preferredVisualStyle: false })); field.onChange(""); }}>
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -519,17 +556,35 @@ export function SurveyForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>أي عنصر ثقافي تفضل ان تراه ممثل في المشروع؟</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="اختر العنصر" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        <SelectItem value="القهوة السعودية">القهوة السعودية</SelectItem>
-                        <SelectItem value="العرضة">العرضة</SelectItem>
-                        <SelectItem value="الفنون الشعبية">الفنون الشعبية</SelectItem>
-                        <SelectItem value="الأزياء الشعبية">الأزياء الشعبية</SelectItem>
-                        <SelectItem value="المناطق التراثية">المناطق التراثية</SelectItem>
-                        <SelectItem value="أخرى">أخرى</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {!showOther.preferredCulturalElement ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOther(prev => ({ ...prev, preferredCulturalElement: true }));
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="اختر العنصر" /></SelectTrigger></FormControl>
+                        <SelectContent>
+                          <SelectItem value="القهوة السعودية">القهوة السعودية</SelectItem>
+                          <SelectItem value="العرضة">العرضة</SelectItem>
+                          <SelectItem value="الفنون الشعبية">الفنون الشعبية</SelectItem>
+                          <SelectItem value="الأزياء الشعبية">الأزياء الشعبية</SelectItem>
+                          <SelectItem value="المناطق التراثية">المناطق التراثية</SelectItem>
+                          <SelectItem value="__other__">أخرى</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input placeholder="اكتب العنصر..." {...field} className="bg-background flex-1" />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="sm" onClick={() => { setShowOther(prev => ({ ...prev, preferredCulturalElement: false })); field.onChange(""); }}>
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -650,16 +705,34 @@ export function SurveyForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>ما أكثر شي يربك السائح في العادات السعودية؟</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="اختر" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        <SelectItem value="القهوة">القهوة</SelectItem>
-                        <SelectItem value="اللبس">اللبس</SelectItem>
-                        <SelectItem value="اسلوب الترحيب">اسلوب الترحيب</SelectItem>
-                        <SelectItem value="المناسبات">المناسبات</SelectItem>
-                        <SelectItem value="أخرى">أخرى</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {!showOther.touristConfusion ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOther(prev => ({ ...prev, touristConfusion: true }));
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="اختر" /></SelectTrigger></FormControl>
+                        <SelectContent>
+                          <SelectItem value="القهوة">القهوة</SelectItem>
+                          <SelectItem value="اللبس">اللبس</SelectItem>
+                          <SelectItem value="اسلوب الترحيب">اسلوب الترحيب</SelectItem>
+                          <SelectItem value="المناسبات">المناسبات</SelectItem>
+                          <SelectItem value="__other__">أخرى</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="sm" onClick={() => { setShowOther(prev => ({ ...prev, touristConfusion: false })); field.onChange(""); }}>
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
