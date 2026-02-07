@@ -49,8 +49,8 @@ export default function Dashboard() {
               <Table dir="rtl">
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="text-right">#</TableHead>
                     <TableHead className="text-right">التاريخ</TableHead>
-                    <TableHead className="text-right">البريد الإلكتروني</TableHead>
                     <TableHead className="text-right">الجنس</TableHead>
                     <TableHead className="text-right">العمر</TableHead>
                     <TableHead className="text-right">المنطقة</TableHead>
@@ -67,10 +67,10 @@ export default function Dashboard() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    responses.map((response) => (
+                    responses.map((response, index) => (
                       <TableRow key={response.id}>
+                        <TableCell>{index + 1}</TableCell>
                         <TableCell>{new Date(response.timestamp).toLocaleDateString('ar-SA')}</TableCell>
-                        <TableCell>{response.email}</TableCell>
                         <TableCell>{response.gender}</TableCell>
                         <TableCell>{response.age}</TableCell>
                         <TableCell>{response.region}</TableCell>
