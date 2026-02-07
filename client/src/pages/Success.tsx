@@ -2,9 +2,24 @@ import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+
+const TARGET_RESPONSES = 1000;
 
 export default function Success() {
   const siteUrl = window.location.origin;
+
+  const { data } = useQuery<{ count: number }>({
+    queryKey: ["/api/survey/count"],
+    queryFn: async () => {
+      const res = await fetch("/api/survey/count");
+      return res.json();
+    },
+  });
+
+  const participantNumber = data?.count ?? 0;
+  const remaining = Math.max(0, TARGET_RESPONSES - participantNumber);
+
   const whatsappMessage = encodeURIComponent(`أدعمنا بالمشاركة في استبيان مؤشر الوعي الثقافي السعودي 🇸🇦\n\n${siteUrl}`);
   const whatsappLink = `https://wa.me/?text=${whatsappMessage}`;
 
@@ -22,13 +37,32 @@ export default function Success() {
         </div>
         
         <h1 className="text-3xl font-bold text-primary mb-4">شكراً لمشاركتك!</h1>
+        
+        {participantNumber > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="bg-primary/10 rounded-xl p-4 mb-6 border border-primary/20"
+          >
+            <p className="text-primary font-bold text-xl mb-1" data-testid="text-participant-number">
+              أنت المشارك رقم {participantNumber}
+            </p>
+            {remaining > 0 && (
+              <p className="text-foreground/70 text-base">
+                باقي نحتاج <span className="font-bold text-primary">{remaining}</span> مشارك غيرك للوصول لهدفنا
+              </p>
+            )}
+          </motion.div>
+        )}
+
         <p className="text-foreground/70 mb-6 text-lg">
           تم استلام إجاباتك بنجاح. مساهمتك تساعدنا في تطوير مؤشر الوعي الثقافي.
         </p>
 
         <div className="bg-secondary/30 rounded-xl p-5 mb-6 border border-border">
           <p className="text-foreground/80 mb-4 text-base">
-            إذا ودك تدعمنا، شارك الاستبيان مع أصدقائك عن طريق الواتساب
+            ساعدنا لو تكرمت وشارك الاستبيان مع أصدقائك عن طريق الواتساب
           </p>
           <a href={whatsappLink} target="_blank" rel="noopener noreferrer" data-testid="link-whatsapp-share">
             <Button className="w-full text-lg h-12 gap-3 bg-[#25D366] hover:bg-[#1da851] text-white">
