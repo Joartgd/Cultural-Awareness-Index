@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertSurveySchema } from "@shared/schema";
 import { fromError } from "zod-validation-error";
-import * as XLSX from "xlsx";
+import XLSX from "xlsx";
 
 export async function registerRoutes(
   httpServer: Server,
