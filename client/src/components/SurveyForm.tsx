@@ -21,6 +21,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
+const regionCities: Record<string, string[]> = {
+  "الوسطى": ["الرياض", "بريدة", "عنيزة", "الخرج", "الدوادمي", "المجمعة", "شقراء", "الزلفي", "الأفلاج", "حوطة بني تميم"],
+  "الغربية": ["جدة", "مكة المكرمة", "المدينة المنورة", "الطائف", "ينبع", "رابغ", "القنفذة", "الليث"],
+  "الشرقية": ["الدمام", "الخبر", "الظهران", "الجبيل", "الأحساء", "القطيف", "حفر الباطن", "رأس تنورة", "الخفجي"],
+  "الشمالية": ["تبوك", "حائل", "عرعر", "سكاكا", "رفحاء", "طريف", "دومة الجندل", "القريات"],
+  "الجنوبية": ["أبها", "خميس مشيط", "نجران", "جازان", "الباحة", "بيشة", "صبيا", "أحد رفيدة", "محايل عسير", "ظهران الجنوب"],
+  "خارج السعودية": [],
+};
+
 const formSchema = z.object({
   gender: z.enum(["ذكر", "انثى"], { required_error: "مطلوب" }),
   age: z.string({ required_error: "مطلوب" }),
@@ -149,7 +158,11 @@ export function SurveyForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>من أي منطقة في السعودية؟ <span className="text-destructive">*</span></FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={(val) => {
+                      field.onChange(val);
+                      form.setValue("city", "");
+                      setShowOtherCity(val === "خارج السعودية");
+                    }} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger className="bg-background">
                           <SelectValue placeholder="المنطقة" />
@@ -172,74 +185,67 @@ export function SurveyForm() {
               <FormField
                 control={form.control}
                 name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>من أي مدينة؟ <span className="text-destructive">*</span></FormLabel>
-                    {!showOtherCity ? (
-                      <Select onValueChange={(val) => {
-                        if (val === "__other__") {
-                          setShowOtherCity(true);
-                          field.onChange("");
-                        } else {
-                          field.onChange(val);
-                        }
-                      }} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger className="bg-background">
-                            <SelectValue placeholder="اختر المدينة" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="الرياض">الرياض</SelectItem>
-                          <SelectItem value="جدة">جدة</SelectItem>
-                          <SelectItem value="مكة المكرمة">مكة المكرمة</SelectItem>
-                          <SelectItem value="المدينة المنورة">المدينة المنورة</SelectItem>
-                          <SelectItem value="الدمام">الدمام</SelectItem>
-                          <SelectItem value="الخبر">الخبر</SelectItem>
-                          <SelectItem value="الظهران">الظهران</SelectItem>
-                          <SelectItem value="الطائف">الطائف</SelectItem>
-                          <SelectItem value="تبوك">تبوك</SelectItem>
-                          <SelectItem value="بريدة">بريدة</SelectItem>
-                          <SelectItem value="حائل">حائل</SelectItem>
-                          <SelectItem value="أبها">أبها</SelectItem>
-                          <SelectItem value="خميس مشيط">خميس مشيط</SelectItem>
-                          <SelectItem value="نجران">نجران</SelectItem>
-                          <SelectItem value="جازان">جازان</SelectItem>
-                          <SelectItem value="ينبع">ينبع</SelectItem>
-                          <SelectItem value="الجبيل">الجبيل</SelectItem>
-                          <SelectItem value="الأحساء">الأحساء</SelectItem>
-                          <SelectItem value="القطيف">القطيف</SelectItem>
-                          <SelectItem value="عرعر">عرعر</SelectItem>
-                          <SelectItem value="سكاكا">سكاكا</SelectItem>
-                          <SelectItem value="الباحة">الباحة</SelectItem>
-                          <SelectItem value="__other__">أخرى (اكتب اسم المدينة)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="flex gap-2">
-                        <FormControl>
-                          <Input 
-                            placeholder="اكتب اسم المدينة..." 
-                            {...field} 
-                            className="bg-background flex-1"
-                          />
-                        </FormControl>
-                        <Button 
-                          type="button" 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => {
-                            setShowOtherCity(false);
-                            field.onChange("");
-                          }}
+                render={({ field }) => {
+                  const selectedRegion = form.watch("region");
+                  const cities = selectedRegion ? (regionCities[selectedRegion] || []) : [];
+                  const isOutside = selectedRegion === "خارج السعودية";
+
+                  return (
+                    <FormItem>
+                      <FormLabel>من أي مدينة؟ <span className="text-destructive">*</span></FormLabel>
+                      {!showOtherCity && !isOutside ? (
+                        <Select 
+                          onValueChange={(val) => {
+                            if (val === "__other__") {
+                              setShowOtherCity(true);
+                              field.onChange("");
+                            } else {
+                              field.onChange(val);
+                            }
+                          }} 
+                          value={field.value}
+                          disabled={!selectedRegion}
                         >
-                          العودة للقائمة
-                        </Button>
-                      </div>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
+                          <FormControl>
+                            <SelectTrigger className="bg-background">
+                              <SelectValue placeholder={selectedRegion ? "اختر المدينة" : "اختر المنطقة أولاً"} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {cities.map((city) => (
+                              <SelectItem key={city} value={city}>{city}</SelectItem>
+                            ))}
+                            <SelectItem value="__other__">أخرى (اكتب اسم المدينة)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <div className="flex gap-2">
+                          <FormControl>
+                            <Input 
+                              placeholder="اكتب اسم المدينة..." 
+                              {...field} 
+                              className="bg-background flex-1"
+                            />
+                          </FormControl>
+                          {!isOutside && (
+                            <Button 
+                              type="button" 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => {
+                                setShowOtherCity(false);
+                                field.onChange("");
+                              }}
+                            >
+                              العودة للقائمة
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
 
             </CardContent>
