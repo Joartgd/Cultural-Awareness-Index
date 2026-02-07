@@ -1,6 +1,6 @@
 import { createContext, useContext, ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { SurveyResponse } from "@shared/schema";
+import type { SurveyResponse, InsertSurveyResponse } from "@shared/schema";
 
 function getAdminToken(): string | null {
   return sessionStorage.getItem("admin_token");
@@ -10,7 +10,7 @@ interface SurveyContextType {
   responses: SurveyResponse[];
   isLoading: boolean;
   isAuthenticated: boolean;
-  addResponse: (data: Omit<SurveyResponse, "id" | "timestamp">) => Promise<SurveyResponse>;
+  addResponse: (data: InsertSurveyResponse) => Promise<SurveyResponse>;
   exportToExcel: () => void;
   responseCount: number;
   logout: () => void;
@@ -42,7 +42,7 @@ export function SurveyProvider({ children }: { children: ReactNode }) {
   });
 
   const mutation = useMutation({
-    mutationFn: async (data: Omit<SurveyResponse, "id" | "timestamp">) => {
+    mutationFn: async (data: InsertSurveyResponse) => {
       const res = await fetch("/api/survey", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -59,7 +59,7 @@ export function SurveyProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  const addResponse = async (data: Omit<SurveyResponse, "id" | "timestamp">) => {
+  const addResponse = async (data: InsertSurveyResponse) => {
     return mutation.mutateAsync(data);
   };
 

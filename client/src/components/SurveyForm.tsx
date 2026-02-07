@@ -22,7 +22,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Separator } from "@/components/ui/separator";
 
 const formSchema = z.object({
-  email: z.string().email("البريد الإلكتروني مطلوب"),
   gender: z.enum(["ذكر", "انثى"], { required_error: "مطلوب" }),
   age: z.string({ required_error: "مطلوب" }),
   region: z.string({ required_error: "مطلوب" }),
@@ -95,20 +94,6 @@ export function SurveyForm() {
               <CardDescription>نبدأ ببعض المعلومات الأساسية عنك</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>البريد الإلكتروني <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input placeholder="example@email.com" {...field} className="bg-background" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}

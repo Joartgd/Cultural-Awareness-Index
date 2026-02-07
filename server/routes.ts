@@ -72,7 +72,6 @@ export async function registerRoutes(
       const arabicHeaders: Record<string, string> = {
         id: "المعرف",
         timestamp: "التاريخ",
-        email: "البريد الإلكتروني",
         gender: "الجنس",
         age: "العمر",
         region: "المنطقة",

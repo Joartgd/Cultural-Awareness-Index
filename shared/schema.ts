@@ -6,7 +6,7 @@ import { z } from "zod";
 export const surveyResponses = pgTable("survey_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   timestamp: timestamp("timestamp").defaultNow().notNull(),
-  email: text("email").notNull(),
+  email: text("email"),
   gender: text("gender").notNull(),
   age: text("age").notNull(),
   region: text("region").notNull(),
@@ -49,6 +49,7 @@ export const excelFiles = pgTable("excel_files", {
 export const insertSurveySchema = createInsertSchema(surveyResponses).omit({
   id: true,
   timestamp: true,
+  email: true,
 });
 
 export type InsertSurveyResponse = z.infer<typeof insertSurveySchema>;
