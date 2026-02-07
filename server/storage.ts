@@ -30,7 +30,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllSurveyResponses(): Promise<SurveyResponse[]> {
-    return await db.select().from(surveyResponses).orderBy(surveyResponses.timestamp);
+    const { desc } = await import("drizzle-orm");
+    return await db.select().from(surveyResponses).orderBy(desc(surveyResponses.timestamp));
   }
 
   async getSurveyResponseCount(): Promise<number> {
