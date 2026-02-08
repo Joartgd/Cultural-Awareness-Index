@@ -1,5 +1,7 @@
 import { db } from "./storage";
 import { surveyResponses } from "@shared/schema";
+// @ts-ignore
+import seedData from "./seed-data.json";
 
 export async function syncSeedData() {
   try {
@@ -8,8 +10,8 @@ export async function syncSeedData() {
       existing.map(e => `${e.gender}|${e.age}|${e.region}|${e.newGenMissing}|${e.touristMustKnow}`)
     );
 
-    const seedData = await import("./seed-data.json");
-    const records = Array.isArray(seedData) ? seedData : (seedData as any).default || [];
+    const records: any[] = seedData;
+    console.log(`[sync] Seed data has ${records.length} records, existing has ${existing.length} records`);
 
     let imported = 0;
     for (const record of records) {
