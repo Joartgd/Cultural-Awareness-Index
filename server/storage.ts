@@ -29,6 +29,27 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
+  async bulkImportResponses(records: any[]): Promise<number> {
+    let imported = 0;
+    for (const record of records) {
+      const existing = await db.select().from(surveyResponses).where(
+        eq(surveyResponses.newGenMissing, record.newGenMissing)
+      );
+      const isDuplicate = existing.some(e => 
+        e.gender === record.gender && 
+        e.age === record.age && 
+        e.region === record.region &&
+        e.touristMustKnow === record.touristMustKnow
+      );
+      if (!isDuplicate) {
+        const { id, ...rest } = record;
+        await db.insert(surveyResponses).values(rest);
+        imported++;
+      }
+    }
+    return imported;
+  }
+
   async getAllSurveyResponses(): Promise<SurveyResponse[]> {
     const { desc } = await import("drizzle-orm");
     return await db.select().from(surveyResponses).orderBy(desc(surveyResponses.timestamp));

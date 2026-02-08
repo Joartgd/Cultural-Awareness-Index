@@ -128,6 +128,21 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/admin/bulk-import", requireAdmin, async (req, res) => {
+    try {
+      const { records } = req.body;
+      if (!records || !Array.isArray(records)) {
+        return res.status(400).json({ message: "records array required" });
+      }
+      const imported = await storage.bulkImportResponses(records);
+      const total = await storage.getSurveyResponseCount();
+      return res.json({ imported, total });
+    } catch (error: any) {
+      console.error("Error bulk importing:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء الاستيراد" });
+    }
+  });
+
   app.post("/api/excel/save", async (req, res) => {
     try {
       const { filename, data } = req.body;
