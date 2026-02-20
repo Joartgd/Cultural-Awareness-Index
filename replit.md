@@ -1,76 +1,83 @@
 # Overview
 
-This is the **Saudi Cultural Awareness Index** (مؤشر الوعي الثقافي) — a bilingual (Arabic-primary, RTL) web application that collects survey responses measuring awareness of Saudi Arabian culture, traditions, and heritage. The survey covers topics like cultural identity, traditional customs (coffee ceremonies, hospitality, dress), generational transmission of culture, and how best to present Saudi heritage visually to both locals and tourists.
+This is the **Saudi Cultural Awareness Index** (مؤشر الوعي الثقافي) — a bilingual (Arabic-primary, RTL) web application with **two separate surveys**:
 
-The app has three main user-facing features:
-1. **Survey Form** — A multi-section questionnaire visitors fill out
-2. **Success Page** — Confirmation after submission
-3. **Dashboard** — Admin view showing all responses with Excel export capability
+1. **Survey 1** (الاستبيان الأول) — Measures awareness of Saudi culture, traditions, and heritage (30+ questions)
+2. **Survey 2** (الاستبيان الثاني) — Collects preferences for a cultural game/app experience (21 questions about game style, cultural passport, platform preferences)
 
-There's also a script for importing existing survey data from Excel files into the database.
+Each survey has:
+- **Survey Form** — Multi-section questionnaire
+- **Success Page** — Confirmation after submission
+- **Dashboard** — Password-protected admin view with comprehensive charts (Recharts) and Excel export
+
+Navigation between surveys via hamburger menu in the header.
 
 # User Preferences
 
-Preferred communication style: Simple, everyday language.
+Preferred communication style: Simple, everyday language (Arabic).
 
 # System Architecture
 
 ## Frontend
-- **Framework**: React 18 with TypeScript (no RSC/SSR — client-side rendered)
+- **Framework**: React 18 with TypeScript (client-side rendered)
 - **Routing**: Wouter (lightweight client-side router)
-- **State Management**: React Context (`SurveyProvider`) + TanStack React Query for server state
+- **State Management**: React Context (`SurveyProvider` for Survey 1) + TanStack React Query for server state. Survey 2 uses direct fetch calls.
 - **UI Library**: Shadcn/ui (new-york style) with Radix UI primitives
-- **Styling**: Tailwind CSS v4 (via `@tailwindcss/vite` plugin), custom earthy/Saudi-themed color palette using CSS variables
+- **Styling**: Tailwind CSS v4, custom earthy/Saudi-themed color palette using CSS variables
 - **Animations**: Framer Motion for page transitions and entry animations
-- **Forms**: React Hook Form + Zod validation (via `@hookform/resolvers`)
-- **Fonts**: Cairo and IBM Plex Sans Arabic (loaded from Google Fonts)
-- **Layout**: RTL (right-to-left) direction throughout, Arabic as primary language
+- **Forms**: React Hook Form + Zod validation
+- **Charts**: Recharts (Pie, Bar, Radar charts) via Shadcn chart components
+- **Fonts**: Cairo and IBM Plex Sans Arabic (Google Fonts CDN)
+- **Layout**: RTL direction, Arabic as primary language
 
-The frontend lives in `client/src/` with path aliases:
-- `@/*` → `client/src/*`
-- `@shared/*` → `shared/*`
-- `@assets` → `attached_assets/`
+### Routes
+- `/` — Survey 1 form (Home)
+- `/success` — Survey 1 success page
+- `/login` — Survey 1 admin login
+- `/dashboard` — Survey 1 admin dashboard (protected)
+- `/survey2` — Survey 2 form
+- `/survey2/success` — Survey 2 success page
+- `/survey2/login` — Survey 2 admin login
+- `/survey2/dashboard` — Survey 2 admin dashboard (protected)
 
 ## Backend
 - **Runtime**: Node.js with Express 5
 - **Language**: TypeScript, compiled with tsx (dev) and esbuild (production)
 - **API Pattern**: RESTful JSON API under `/api/` prefix
 - **Key Endpoints**:
-  - `POST /api/survey` — Submit a survey response
-  - `GET /api/survey` — Get all responses
-  - `GET /api/survey/count` — Get response count
-  - `GET /api/survey/export` — Export responses as Excel file (xlsx)
+  - `POST /api/admin/login` — Admin authentication (shared password)
+  - Survey 1: `POST /api/survey`, `GET /api/survey`, `GET /api/survey/count`, `GET /api/survey/export`
+  - Survey 2: `POST /api/survey2`, `GET /api/survey2`, `GET /api/survey2/count`, `GET /api/survey2/export`
 
 ## Database
 - **Database**: PostgreSQL (required — `DATABASE_URL` environment variable)
 - **ORM**: Drizzle ORM with `drizzle-zod` for schema-to-validation integration
 - **Schema Location**: `shared/schema.ts` (shared between client and server)
 - **Tables**:
-  - `survey_responses` — Stores all survey answers (30+ fields covering demographics, cultural awareness scores, opinions on heritage preservation)
+  - `survey_responses` — Survey 1 answers (30+ fields: demographics, cultural awareness scores, heritage preservation opinions)
+  - `survey2_responses` — Survey 2 answers (25 fields: demographics, game preferences, cultural passport, platform type)
   - `excel_files` — Stores uploaded/exported Excel file data
-- **Migrations**: Managed via `drizzle-kit push` (schema push approach, not migration files)
+- **Migrations**: Managed via `drizzle-kit push`
+- **Sync**: `server/sync.ts` runs on startup to deduplicate survey 1 data and import from seed-data.json
 
 ## Build & Dev
 - **Dev Server**: Vite dev server proxied through Express; Vite middleware handles HMR
 - **Production Build**: Vite builds client to `dist/public/`, esbuild bundles server to `dist/index.cjs`
-- **Scripts**:
-  - `npm run dev` — Development mode with HMR
-  - `npm run build` — Production build
-  - `npm start` — Run production build
-  - `npm run db:push` — Push schema to database
+- **Scripts**: `npm run dev`, `npm run build`, `npm start`, `npm run db:push`
 
 ## Shared Code
-The `shared/` directory contains the Drizzle schema and Zod validation schemas, used by both frontend (for form validation types) and backend (for API validation and DB operations). This ensures type safety across the full stack.
+The `shared/` directory contains Drizzle schemas and Zod validation schemas for both surveys, used by frontend and backend.
 
 # External Dependencies
 
-- **PostgreSQL** — Primary data store, connected via `DATABASE_URL` environment variable. Uses `pg` (node-postgres) driver with connection pooling.
-- **Google Fonts** — Cairo and IBM Plex Sans Arabic fonts loaded via CDN
-- **xlsx** — Server-side Excel file generation for data export and import
-- **Replit-specific plugins** (dev only):
-  - `@replit/vite-plugin-runtime-error-modal` — Error overlay
-  - `@replit/vite-plugin-cartographer` — Dev tooling
-  - `@replit/vite-plugin-dev-banner` — Dev banner
-  - Custom `vite-plugin-meta-images` — Updates OpenGraph meta tags with Replit deployment URL
+- **PostgreSQL** — Primary data store via `DATABASE_URL`
+- **Google Fonts** — Cairo and IBM Plex Sans Arabic
+- **xlsx** — Server-side Excel file generation
+- **Recharts** — Chart library for dashboard visualizations
 
-No external authentication service is used — the app is currently open access with no auth. No third-party analytics or payment integrations.
+# Recent Changes
+
+- **Feb 2026**: Added Survey 2 system with separate database table, form, dashboard with charts, and Excel export
+- **Feb 2026**: Added hamburger menu navigation between both surveys
+- **Feb 2026**: Deduplication system runs on server startup for Survey 1 data
+- **Feb 2026**: Admin password stored in ADMIN_PASSWORD secret (shared between both surveys)

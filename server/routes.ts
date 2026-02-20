@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertSurveySchema } from "@shared/schema";
+import { insertSurveySchema, insertSurvey2Schema } from "@shared/schema";
 import { fromError } from "zod-validation-error";
 import XLSX from "xlsx";
 
@@ -29,6 +29,8 @@ export async function registerRoutes(
     }
     return res.status(401).json({ message: "كلمة المرور غير صحيحة" });
   });
+
+  // ==================== Survey 1 Routes ====================
 
   app.post("/api/survey", async (req, res) => {
     try {
@@ -72,6 +74,7 @@ export async function registerRoutes(
       const arabicHeaders: Record<string, string> = {
         id: "المعرف",
         timestamp: "التاريخ",
+        email: "البريد الإلكتروني",
         gender: "الجنس",
         age: "العمر",
         region: "المنطقة",
@@ -140,6 +143,101 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error bulk importing:", error);
       return res.status(500).json({ message: "حدث خطأ أثناء الاستيراد" });
+    }
+  });
+
+  // ==================== Survey 2 Routes ====================
+
+  app.post("/api/survey2", async (req, res) => {
+    try {
+      const parsed = insertSurvey2Schema.safeParse(req.body);
+      if (!parsed.success) {
+        const validationError = fromError(parsed.error);
+        return res.status(400).json({ message: validationError.toString() });
+      }
+      const response = await storage.createSurvey2Response(parsed.data);
+      return res.status(201).json(response);
+    } catch (error: any) {
+      console.error("Error creating survey2 response:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء حفظ البيانات" });
+    }
+  });
+
+  app.get("/api/survey2", requireAdmin, async (_req, res) => {
+    try {
+      const responses = await storage.getAllSurvey2Responses();
+      return res.json(responses);
+    } catch (error: any) {
+      console.error("Error fetching survey2 responses:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء جلب البيانات" });
+    }
+  });
+
+  app.get("/api/survey2/count", async (_req, res) => {
+    try {
+      const count = await storage.getSurvey2ResponseCount();
+      return res.json({ count });
+    } catch (error: any) {
+      console.error("Error getting count:", error);
+      return res.status(500).json({ message: "حدث خطأ" });
+    }
+  });
+
+  app.get("/api/survey2/export", requireAdmin, async (_req, res) => {
+    try {
+      const responses = await storage.getAllSurvey2Responses();
+      
+      const arabicHeaders: Record<string, string> = {
+        id: "المعرف",
+        timestamp: "التاريخ",
+        gender: "الجنس",
+        age: "العمر",
+        region: "المنطقة",
+        city: "المدينة",
+        interestLevel: "مستوى الاهتمام",
+        heritageAttraction: "أكثر ما يجذبك في التراث",
+        heritageVisitExperience: "تجربة زيارة موقع تراثي",
+        contentEngagementReason: "سبب التفاعل مع المحتوى",
+        preferredGameType: "نوع اللعبة المفضل",
+        gamePlayMode: "فردية أم جماعية",
+        sessionDuration: "مدة الجلسة المناسبة",
+        continuationMotivation: "ما يشجع على الاستمرار",
+        experienceStyle: "أسلوب التجربة",
+        challengeLevel: "مستوى التحدي",
+        culturalPassportInterest: "الاهتمام بالجواز الثقافي",
+        passportContent: "محتوى الجواز الثقافي",
+        passportRewards: "مكافآت حقيقية للجواز",
+        livingExperienceMethod: "طريقة عيش العادة",
+        biggestBarrier: "أكبر عائق",
+        platformPreference: "تفضيل المنصة",
+        digitalFeatureAttraction: "ميزة رقمية جاذبة",
+        boardGameAttraction: "ما يجذب في اللعبة اللوحية",
+        dailyGamingHours: "ساعات اللعب اليومية",
+        digitalLearningBetter: "التعلم الرقمي أفضل",
+        gameChoiceFactor: "عامل اختيار اللعبة",
+      };
+
+      const mappedData = responses.map((r) => {
+        const row: Record<string, any> = {};
+        for (const [key, value] of Object.entries(r)) {
+          const header = arabicHeaders[key] || key;
+          row[header] = value instanceof Date ? value.toLocaleDateString('ar-SA') : value;
+        }
+        return row;
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(mappedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "الإجابات");
+
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="survey2_responses.xlsx"`);
+      return res.send(buffer);
+    } catch (error: any) {
+      console.error("Error exporting survey2:", error);
+      return res.status(500).json({ message: "حدث خطأ أثناء تصدير الملف" });
     }
   });
 

@@ -9,6 +9,10 @@ import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import Success from "@/pages/Success";
 import Login from "@/pages/Login";
+import Survey2Home from "@/pages/Survey2Home";
+import Survey2Dashboard from "@/pages/Survey2Dashboard";
+import Survey2Success from "@/pages/Survey2Success";
+import Survey2Login from "@/pages/Survey2Login";
 import { Header } from "@/components/Header";
 
 function ProtectedDashboard() {
@@ -19,6 +23,14 @@ function ProtectedDashboard() {
   return <Dashboard />;
 }
 
+function ProtectedDashboard2() {
+  const token = sessionStorage.getItem("admin_token");
+  if (!token) {
+    return <Redirect to="/survey2/login" />;
+  }
+  return <Survey2Dashboard />;
+}
+
 function Router() {
   return (
     <Switch>
@@ -26,6 +38,10 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/dashboard" component={ProtectedDashboard} />
       <Route path="/success" component={Success} />
+      <Route path="/survey2" component={Survey2Home} />
+      <Route path="/survey2/login" component={Survey2Login} />
+      <Route path="/survey2/dashboard" component={ProtectedDashboard2} />
+      <Route path="/survey2/success" component={Survey2Success} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -39,6 +39,36 @@ export const surveyResponses = pgTable("survey_responses", {
   touristMustKnow: text("tourist_must_know").notNull(),
 });
 
+export const survey2Responses = pgTable("survey2_responses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  gender: text("gender").notNull(),
+  age: text("age").notNull(),
+  region: text("region").notNull(),
+  city: text("city").notNull(),
+  interestLevel: text("interest_level").notNull(),
+  heritageAttraction: text("heritage_attraction").notNull(),
+  heritageVisitExperience: text("heritage_visit_experience").notNull(),
+  contentEngagementReason: text("content_engagement_reason").notNull(),
+  preferredGameType: text("preferred_game_type").notNull(),
+  gamePlayMode: text("game_play_mode").notNull(),
+  sessionDuration: text("session_duration").notNull(),
+  continuationMotivation: text("continuation_motivation").notNull(),
+  experienceStyle: text("experience_style").notNull(),
+  challengeLevel: text("challenge_level").notNull(),
+  culturalPassportInterest: text("cultural_passport_interest").notNull(),
+  passportContent: text("passport_content").notNull(),
+  passportRewards: text("passport_rewards").notNull(),
+  livingExperienceMethod: text("living_experience_method").notNull(),
+  biggestBarrier: text("biggest_barrier").notNull(),
+  platformPreference: text("platform_preference").notNull(),
+  digitalFeatureAttraction: text("digital_feature_attraction").notNull(),
+  boardGameAttraction: text("board_game_attraction").notNull(),
+  dailyGamingHours: text("daily_gaming_hours").notNull(),
+  digitalLearningBetter: text("digital_learning_better").notNull(),
+  gameChoiceFactor: text("game_choice_factor").notNull(),
+});
+
 export const excelFiles = pgTable("excel_files", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   filename: text("filename").notNull(),
@@ -52,6 +82,13 @@ export const insertSurveySchema = createInsertSchema(surveyResponses).omit({
   email: true,
 });
 
+export const insertSurvey2Schema = createInsertSchema(survey2Responses).omit({
+  id: true,
+  timestamp: true,
+});
+
 export type InsertSurveyResponse = z.infer<typeof insertSurveySchema>;
 export type SurveyResponse = typeof surveyResponses.$inferSelect;
+export type InsertSurvey2Response = z.infer<typeof insertSurvey2Schema>;
+export type Survey2Response = typeof survey2Responses.$inferSelect;
 export type ExcelFile = typeof excelFiles.$inferSelect;

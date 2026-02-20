@@ -1,0 +1,320 @@
+import { useMemo, useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { FileDown, ArrowLeft, Loader2, LogOut, Users, BarChart3 } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell } from "recharts";
+import type { Survey2Response } from "@shared/schema";
+
+const COLORS = ["#8B5E3C", "#C19A6B", "#4A7C59", "#D4A76A", "#6B4226", "#A0522D", "#2E8B57", "#CD853F", "#556B2F", "#DEB887"];
+
+function countBy(data: Survey2Response[], field: keyof Survey2Response): { name: string; value: number }[] {
+  const counts: Record<string, number> = {};
+  data.forEach(item => {
+    const val = String(item[field] || "غير محدد");
+    counts[val] = (counts[val] || 0) + 1;
+  });
+  return Object.entries(counts)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
+}
+
+function PieChartCard({ title, data, dataTestId }: { title: string; data: { name: string; value: number }[]; dataTestId: string }) {
+  const config = Object.fromEntries(data.map((d, i) => [d.name, { label: d.name, color: COLORS[i % COLORS.length] }]));
+  const total = data.reduce((s, d) => s + d.value, 0);
+
+  return (
+    <Card data-testid={dataTestId}>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer config={config} className="aspect-square max-h-[250px] mx-auto">
+          <PieChart>
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, value }) => `${name} (${total > 0 ? Math.round(value/total*100) : 0}%)`} labelLine={false}>
+              {data.map((_, i) => (
+                <Cell key={i} fill={COLORS[i % COLORS.length]} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+        <div className="mt-3 space-y-1.5">
+          {data.map((d, i) => (
+            <div key={d.name} className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                <span className="text-foreground/80">{d.name}</span>
+              </div>
+              <span className="font-medium">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function BarChartCard({ title, data, dataTestId }: { title: string; data: { name: string; value: number }[]; dataTestId: string }) {
+  const config = { value: { label: "العدد", color: "#8B5E3C" } };
+
+  return (
+    <Card data-testid={dataTestId}>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ChartContainer config={config} className="aspect-video max-h-[250px]">
+          <BarChart data={data} layout="vertical" margin={{ right: 20, left: 10 }}>
+            <XAxis type="number" />
+            <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <Bar dataKey="value" fill="#8B5E3C" radius={[0, 4, 4, 0]} />
+          </BarChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function Survey2Dashboard() {
+  const [responses, setResponses] = useState<Survey2Response[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const token = sessionStorage.getItem("admin_token");
+    if (!token) {
+      setLocation("/survey2/login");
+      return;
+    }
+    fetch("/api/survey2", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(res => {
+        if (!res.ok) {
+          sessionStorage.removeItem("admin_token");
+          setLocation("/survey2/login");
+          return [];
+        }
+        return res.json();
+      })
+      .then(data => { if (data) setResponses(data); })
+      .catch(() => {
+        setLocation("/survey2/login");
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  function exportToExcel() {
+    const token = sessionStorage.getItem("admin_token");
+    window.open(`/api/survey2/export?token=${token}`, "_blank");
+  }
+
+  function logout() {
+    sessionStorage.removeItem("admin_token");
+    setLocation("/survey2/login");
+  }
+
+  const charts = useMemo(() => {
+    if (responses.length === 0) return null;
+
+    return {
+      genderData: countBy(responses, "gender"),
+      ageData: countBy(responses, "age"),
+      regionData: countBy(responses, "region"),
+      interestLevelData: countBy(responses, "interestLevel"),
+      heritageAttractionData: countBy(responses, "heritageAttraction"),
+      heritageVisitData: countBy(responses, "heritageVisitExperience"),
+      engagementReasonData: countBy(responses, "contentEngagementReason"),
+      gameTypeData: countBy(responses, "preferredGameType"),
+      playModeData: countBy(responses, "gamePlayMode"),
+      sessionDurationData: countBy(responses, "sessionDuration"),
+      motivationData: countBy(responses, "continuationMotivation"),
+      experienceStyleData: countBy(responses, "experienceStyle"),
+      challengeLevelData: countBy(responses, "challengeLevel"),
+      passportInterestData: countBy(responses, "culturalPassportInterest"),
+      passportContentData: countBy(responses, "passportContent"),
+      passportRewardsData: countBy(responses, "passportRewards"),
+      livingMethodData: countBy(responses, "livingExperienceMethod"),
+      barrierData: countBy(responses, "biggestBarrier"),
+      platformData: countBy(responses, "platformPreference"),
+      digitalFeatureData: countBy(responses, "digitalFeatureAttraction"),
+      boardGameData: countBy(responses, "boardGameAttraction"),
+      gamingHoursData: countBy(responses, "dailyGamingHours"),
+      digitalLearningData: countBy(responses, "digitalLearningBetter"),
+      choiceFactorData: countBy(responses, "gameChoiceFactor"),
+    };
+  }, [responses]);
+
+  return (
+    <div className="min-h-screen bg-background p-4 md:p-8">
+      <div className="container mx-auto max-w-7xl space-y-8">
+
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-primary mb-2" data-testid="text-dashboard2-title">لوحة تحكم الاستبيان الثاني</h1>
+            <p className="text-foreground/70" data-testid="text-response2-count">عدد المشاركات: {responses.length}</p>
+          </div>
+          <div className="flex gap-4 flex-wrap">
+            <Link href="/">
+              <Button variant="outline" className="gap-2" data-testid="button-back2">
+                <ArrowLeft className="w-4 h-4" />
+                العودة للرئيسية
+              </Button>
+            </Link>
+            <Button onClick={exportToExcel} className="gap-2 bg-green-600 hover:bg-green-700 text-white" disabled={responses.length === 0} data-testid="button-export2">
+              <FileDown className="w-4 h-4" />
+              تصدير لملف Excel
+            </Button>
+            <Button onClick={logout} variant="destructive" className="gap-2" data-testid="button-logout2">
+              <LogOut className="w-4 h-4" />
+              تسجيل خروج
+            </Button>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <span className="mr-3 text-muted-foreground">جاري تحميل البيانات...</span>
+          </div>
+        ) : (
+          <>
+            {charts && (
+              <>
+                <div className="flex items-center gap-2 text-xl font-bold text-primary">
+                  <BarChart3 className="w-6 h-6" />
+                  <span>الرسوم البيانية</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card>
+                    <CardContent className="pt-6">
+                      <div className="flex items-center gap-4">
+                        <div className="p-3 rounded-full bg-primary/10">
+                          <Users className="w-6 h-6 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">إجمالي المشاركات</p>
+                          <p className="text-3xl font-bold text-primary">{responses.length}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <h3 className="text-lg font-bold text-primary">البيانات الديموغرافية</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <PieChartCard title="توزيع الجنس" data={charts.genderData} dataTestId="chart2-gender" />
+                  <PieChartCard title="الفئات العمرية" data={charts.ageData} dataTestId="chart2-age" />
+                  <PieChartCard title="المناطق" data={charts.regionData} dataTestId="chart2-region" />
+                </div>
+
+                <h3 className="text-lg font-bold text-primary">الاهتمام بالموضوع</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <BarChartCard title="مستوى الاهتمام بالعادات" data={charts.interestLevelData} dataTestId="chart2-interest" />
+                  <BarChartCard title="أكثر ما يجذب في التراث" data={charts.heritageAttractionData} dataTestId="chart2-heritage" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <PieChartCard title="تجربة زيارة المواقع التراثية" data={charts.heritageVisitData} dataTestId="chart2-visit" />
+                  <BarChartCard title="سبب التفاعل مع المحتوى" data={charts.engagementReasonData} dataTestId="chart2-engagement" />
+                </div>
+
+                <h3 className="text-lg font-bold text-primary">تفضيلات أسلوب اللعبة</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <BarChartCard title="نوع اللعبة المفضل" data={charts.gameTypeData} dataTestId="chart2-gametype" />
+                  <PieChartCard title="فردية أم جماعية" data={charts.playModeData} dataTestId="chart2-playmode" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <PieChartCard title="مدة الجلسة المناسبة" data={charts.sessionDurationData} dataTestId="chart2-session" />
+                  <BarChartCard title="ما يشجع على الاستمرار" data={charts.motivationData} dataTestId="chart2-motivation" />
+                  <PieChartCard title="أسلوب التجربة" data={charts.experienceStyleData} dataTestId="chart2-style" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <PieChartCard title="مستوى التحدي المفضل" data={charts.challengeLevelData} dataTestId="chart2-challenge" />
+                </div>
+
+                <h3 className="text-lg font-bold text-primary">الجواز الثقافي</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <PieChartCard title="الاهتمام بالجواز الثقافي" data={charts.passportInterestData} dataTestId="chart2-passport" />
+                  <BarChartCard title="محتوى الجواز المفضل" data={charts.passportContentData} dataTestId="chart2-passport-content" />
+                  <PieChartCard title="ربط الجواز بمكافآت حقيقية" data={charts.passportRewardsData} dataTestId="chart2-rewards" />
+                </div>
+
+                <h3 className="text-lg font-bold text-primary">التجربة والتفاعل</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <BarChartCard title="طريقة عيش العادة" data={charts.livingMethodData} dataTestId="chart2-living" />
+                  <BarChartCard title="أكبر عائق لاستخدام التطبيق" data={charts.barrierData} dataTestId="chart2-barrier" />
+                </div>
+
+                <h3 className="text-lg font-bold text-primary">نوع المنصة</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <PieChartCard title="تفضيل نوع المنصة" data={charts.platformData} dataTestId="chart2-platform" />
+                  <BarChartCard title="ميزة رقمية جاذبة" data={charts.digitalFeatureData} dataTestId="chart2-digital" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <BarChartCard title="ما يجذب في اللعبة اللوحية" data={charts.boardGameData} dataTestId="chart2-board" />
+                  <PieChartCard title="ساعات اللعب اليومية" data={charts.gamingHoursData} dataTestId="chart2-hours" />
+                  <PieChartCard title="التعلم الرقمي أفضل؟" data={charts.digitalLearningData} dataTestId="chart2-learning" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <BarChartCard title="العامل الأهم في اختيار اللعبة" data={charts.choiceFactorData} dataTestId="chart2-factor" />
+                </div>
+              </>
+            )}
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  سجل الإجابات
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="overflow-auto">
+                <Table dir="rtl">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-right">#</TableHead>
+                      <TableHead className="text-right">التاريخ</TableHead>
+                      <TableHead className="text-right">الجنس</TableHead>
+                      <TableHead className="text-right">العمر</TableHead>
+                      <TableHead className="text-right">المنطقة</TableHead>
+                      <TableHead className="text-right">المدينة</TableHead>
+                      <TableHead className="text-right">مستوى الاهتمام</TableHead>
+                      <TableHead className="text-right">نوع اللعبة</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {responses.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                          لا توجد مشاركات حتى الآن
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      responses.map((response, index) => (
+                        <TableRow key={response.id} data-testid={`row-response2-${index}`}>
+                          <TableCell>{index + 1}</TableCell>
+                          <TableCell>{new Date(response.timestamp).toLocaleDateString('ar-SA')}</TableCell>
+                          <TableCell>{response.gender}</TableCell>
+                          <TableCell>{response.age}</TableCell>
+                          <TableCell>{response.region}</TableCell>
+                          <TableCell>{response.city}</TableCell>
+                          <TableCell>{response.interestLevel}</TableCell>
+                          <TableCell>{response.preferredGameType}</TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
