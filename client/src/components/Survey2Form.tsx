@@ -18,6 +18,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { User, Heart, Gamepad2, Stamp, Sparkles, Monitor, Send } from "lucide-react";
 
 const regionCities: Record<string, string[]> = {
   "الوسطى": ["الرياض", "بريدة", "عنيزة", "الخرج", "الدوادمي", "المجمعة", "شقراء", "الزلفي", "الأفلاج", "حوطة بني تميم"],
@@ -90,10 +91,17 @@ export function Survey2Form() {
         
         {/* Section 1: Demographics */}
         <motion.div initial="hidden" animate="visible" variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-t-4 border-t-primary shadow-md">
-            <CardHeader className="bg-secondary/20">
-              <CardTitle className="text-2xl text-primary">بيانات المشارك</CardTitle>
-              <CardDescription>نبدأ ببعض المعلومات الأساسية عنك</CardDescription>
+          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <User className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">بيانات المشارك</CardTitle>
+                  <CardDescription>نبدأ ببعض المعلومات الأساسية عنك</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -249,10 +257,17 @@ export function Survey2Form() {
 
         {/* Section 2: Interest Questions */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-t-4 border-t-accent shadow-md">
-            <CardHeader className="bg-secondary/20">
-              <CardTitle className="text-2xl text-primary">أسئلة عن الاهتمام بالموضوع</CardTitle>
-              <CardDescription>نود معرفة مدى اهتمامك بالتراث والعادات</CardDescription>
+          <Card className="border-r-4 border-r-accent shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-accent/5 to-accent/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                  <Heart className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">أسئلة عن الاهتمام بالموضوع</CardTitle>
+                  <CardDescription>نود معرفة مدى اهتمامك بالتراث والعادات</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-8 pt-6">
 
@@ -388,10 +403,17 @@ export function Survey2Form() {
 
         {/* Section 3: Game Style Preferences */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-t-4 border-t-primary shadow-md">
-            <CardHeader className="bg-secondary/20">
-              <CardTitle className="text-2xl text-primary">تفضيلات أسلوب اللعبة</CardTitle>
-              <CardDescription>ساعدنا في تصميم تجربة اللعب المثالية</CardDescription>
+          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Gamepad2 className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">تفضيلات أسلوب اللعبة</CardTitle>
+                  <CardDescription>ساعدنا في تصميم تجربة اللعب المثالية</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-8 pt-6">
 
@@ -563,10 +585,17 @@ export function Survey2Form() {
 
         {/* Section 4: Cultural Passport */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-t-4 border-t-accent shadow-md">
-            <CardHeader className="bg-secondary/20">
-              <CardTitle className="text-2xl text-primary">الجواز الثقافي</CardTitle>
-              <CardDescription>رأيك في فكرة الجواز الثقافي</CardDescription>
+          <Card className="border-r-4 border-r-accent shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-accent/5 to-accent/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                  <Stamp className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">الجواز الثقافي</CardTitle>
+                  <CardDescription>رأيك في فكرة الجواز الثقافي</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-8 pt-6">
 
@@ -657,10 +686,17 @@ export function Survey2Form() {
 
         {/* Section 5: Experience & Interaction */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-t-4 border-t-primary shadow-md">
-            <CardHeader className="bg-secondary/20">
-              <CardTitle className="text-2xl text-primary">التجربة والتفاعل</CardTitle>
-              <CardDescription>كيف تفضل أن تكون تجربتك مع التطبيق</CardDescription>
+          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">التجربة والتفاعل</CardTitle>
+                  <CardDescription>كيف تفضل أن تكون تجربتك مع التطبيق</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-8 pt-6">
 
@@ -720,10 +756,17 @@ export function Survey2Form() {
 
         {/* Section 6: Platform Type */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-t-4 border-t-accent shadow-md">
-            <CardHeader className="bg-secondary/20">
-              <CardTitle className="text-2xl text-primary">نوع المنصة</CardTitle>
-              <CardDescription>تفضيلاتك حول نوع المنصة والألعاب</CardDescription>
+          <Card className="border-r-4 border-r-accent shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-accent/5 to-accent/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                  <Monitor className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">نوع المنصة</CardTitle>
+                  <CardDescription>تفضيلاتك حول نوع المنصة والألعاب</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-8 pt-6">
 
@@ -896,9 +939,10 @@ export function Survey2Form() {
           <Button 
             type="submit" 
             size="lg" 
-            className="w-full text-lg py-6"
+            className="w-full text-lg py-6 gap-3 bg-primary hover:bg-primary/90 shadow-lg"
             data-testid="button-submit-survey2"
           >
+            <Send className="w-5 h-5" />
             إرسال الاستبيان
           </Button>
         </motion.div>
