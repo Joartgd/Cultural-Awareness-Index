@@ -10,9 +10,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/survey2" className="flex items-center gap-2 font-heading font-bold text-xl text-primary hover:opacity-80 transition-opacity">
-          <span className="text-2xl">🌴</span>
-          <span>مؤشر الوعي الثقافي</span>
+        <Link href="/survey2" className="flex items-center gap-2 font-heading font-bold text-lg text-primary hover:opacity-80 transition-opacity">
+          <span className="text-2xl">🎮</span>
+          <span>تحليل توجهات الألعاب الثقافية</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">

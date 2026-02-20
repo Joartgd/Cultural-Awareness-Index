@@ -24,7 +24,7 @@ export default function Survey2Home() {
             transition={{ duration: 0.7 }}
             className="text-3xl md:text-5xl font-bold text-primary mb-4"
           >
-            استبيان تفضيلات اللعبة الثقافية
+            تحليل توجهات المستخدمين نحو الألعاب الثقافية الرقمية
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
