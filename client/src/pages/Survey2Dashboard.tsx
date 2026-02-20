@@ -263,6 +263,42 @@ export default function Survey2Dashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <BarChartCard title="العامل الأهم في اختيار اللعبة" data={charts.choiceFactorData} dataTestId="chart2-factor" />
                 </div>
+
+                <h3 className="text-lg font-bold text-primary">الإجابات المفتوحة</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card data-testid="open-improvement">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base">كيف يمكن تحسين فكرة اللعبة؟</CardTitle>
+                    </CardHeader>
+                    <CardContent className="max-h-[300px] overflow-y-auto space-y-2">
+                      {responses.filter(r => r.improvementSuggestion).length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-4">لا توجد إجابات بعد</p>
+                      ) : (
+                        responses.filter(r => r.improvementSuggestion).map((r, i) => (
+                          <div key={i} className="p-3 rounded-lg bg-secondary/30 text-sm text-foreground/80 border border-border/50">
+                            {r.improvementSuggestion}
+                          </div>
+                        ))
+                      )}
+                    </CardContent>
+                  </Card>
+                  <Card data-testid="open-recommendation">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base">ما الذي يجعلك توصي باللعبة؟</CardTitle>
+                    </CardHeader>
+                    <CardContent className="max-h-[300px] overflow-y-auto space-y-2">
+                      {responses.filter(r => r.recommendationReason).length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-4">لا توجد إجابات بعد</p>
+                      ) : (
+                        responses.filter(r => r.recommendationReason).map((r, i) => (
+                          <div key={i} className="p-3 rounded-lg bg-secondary/30 text-sm text-foreground/80 border border-border/50">
+                            {r.recommendationReason}
+                          </div>
+                        ))
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
               </>
             )}
 

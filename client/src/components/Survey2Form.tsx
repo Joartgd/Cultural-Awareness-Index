@@ -14,11 +14,12 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { User, Heart, Gamepad2, Stamp, Sparkles, Monitor, Send } from "lucide-react";
+import { User, Heart, Gamepad2, Stamp, Sparkles, Monitor, Send, MessageSquare } from "lucide-react";
 
 const regionCities: Record<string, string[]> = {
   "الوسطى": ["الرياض", "بريدة", "عنيزة", "الخرج", "الدوادمي", "المجمعة", "شقراء", "الزلفي", "الأفلاج", "حوطة بني تميم"],
@@ -55,6 +56,8 @@ const formSchema = z.object({
   dailyGamingHours: z.string({ required_error: "مطلوب" }),
   digitalLearningBetter: z.string({ required_error: "مطلوب" }),
   gameChoiceFactor: z.string({ required_error: "مطلوب" }),
+  improvementSuggestion: z.string().optional(),
+  recommendationReason: z.string().optional(),
 });
 
 export function Survey2Form() {
@@ -925,6 +928,64 @@ export function Survey2Form() {
                         <SelectItem value="سهولة الاستخدام">سهولة الاستخدام</SelectItem>
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Section 7: Open-ended Questions */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
+          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <MessageSquare className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">رأيك يهمنا</CardTitle>
+                  <CardDescription>شاركنا أفكارك ومقترحاتك بحرية</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-8 pt-6">
+
+              <FormField
+                control={form.control}
+                name="improvementSuggestion"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>برأيك، كيف يمكن تحسين فكرة لعبة عن العادات والتقاليد السعودية لتكون أكثر جذبًا لك؟</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        data-testid="textarea-improvementSuggestion"
+                        placeholder="اكتب رأيك هنا..."
+                        className="bg-background min-h-[120px] resize-y"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="recommendationReason"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ما الذي قد يجعلك توصي بهذه اللعبة للآخرين؟</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        data-testid="textarea-recommendationReason"
+                        placeholder="اكتب رأيك هنا..."
+                        className="bg-background min-h-[120px] resize-y"
+                        {...field}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

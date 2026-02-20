@@ -67,6 +67,8 @@ export const survey2Responses = pgTable("survey2_responses", {
   dailyGamingHours: text("daily_gaming_hours").notNull(),
   digitalLearningBetter: text("digital_learning_better").notNull(),
   gameChoiceFactor: text("game_choice_factor").notNull(),
+  improvementSuggestion: text("improvement_suggestion"),
+  recommendationReason: text("recommendation_reason"),
 });
 
 export const excelFiles = pgTable("excel_files", {

@@ -215,6 +215,8 @@ export async function registerRoutes(
         dailyGamingHours: "ساعات اللعب اليومية",
         digitalLearningBetter: "التعلم الرقمي أفضل",
         gameChoiceFactor: "عامل اختيار اللعبة",
+        improvementSuggestion: "اقتراح تحسين اللعبة",
+        recommendationReason: "سبب التوصية باللعبة",
       };
 
       const mappedData = responses.map((r) => {
