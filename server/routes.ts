@@ -6,6 +6,7 @@ import { fromError } from "zod-validation-error";
 import XLSX from "xlsx";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+const SURVEY1_PASSWORD = process.env.SURVEY1_PASSWORD || "survey1";
 
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
@@ -28,6 +29,14 @@ export async function registerRoutes(
       return res.json({ success: true, token: ADMIN_PASSWORD });
     }
     return res.status(401).json({ message: "كلمة المرور غير صحيحة" });
+  });
+
+  app.post("/api/survey1/login", async (req, res) => {
+    const { password } = req.body;
+    if (password === SURVEY1_PASSWORD) {
+      return res.json({ success: true, token: SURVEY1_PASSWORD });
+    }
+    return res.status(401).json({ message: "الرقم السري غير صحيح" });
   });
 
   // ==================== Survey 1 Routes ====================

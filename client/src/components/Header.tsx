@@ -32,7 +32,7 @@ export function Header() {
             </button>
             {showMerja && (
               <div className="absolute top-full left-0 right-auto mt-2 bg-background border border-border rounded-lg shadow-lg p-3 min-w-[200px] z-50">
-                <Link href="/" className="flex items-center gap-2 py-2 px-3 rounded-md text-foreground/80 hover:text-primary hover:bg-secondary/30 transition-colors" onClick={() => setShowMerja(false)}>
+                <Link href="/survey1/login" className="flex items-center gap-2 py-2 px-3 rounded-md text-foreground/80 hover:text-primary hover:bg-secondary/30 transition-colors" onClick={() => setShowMerja(false)}>
                   <ClipboardList className="w-4 h-4" />
                   الاستبيان الأول
                 </Link>
@@ -75,7 +75,7 @@ export function Header() {
             </button>
             {showMerja && (
               <div className="mr-6 border-r-2 border-primary/20 pr-4 space-y-1">
-                <Link href="/" className="flex items-center gap-2 py-2 text-foreground/80 hover:text-primary text-sm" onClick={() => { setIsOpen(false); setShowMerja(false); }}>
+                <Link href="/survey1/login" className="flex items-center gap-2 py-2 text-foreground/80 hover:text-primary text-sm" onClick={() => { setIsOpen(false); setShowMerja(false); }}>
                   <ClipboardList className="w-4 h-4" />
                   الاستبيان الأول
                 </Link>

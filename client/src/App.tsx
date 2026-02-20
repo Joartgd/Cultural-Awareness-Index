@@ -9,14 +9,15 @@ import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import Success from "@/pages/Success";
 import Login from "@/pages/Login";
+import Survey1Login from "@/pages/Survey1Login";
 import Survey2Home from "@/pages/Survey2Home";
 import Survey2Dashboard from "@/pages/Survey2Dashboard";
 import Survey2Success from "@/pages/Survey2Success";
 import Survey2Login from "@/pages/Survey2Login";
 import { Header } from "@/components/Header";
 
-function ProtectedRoute({ children, redirectTo }: { children: React.ReactNode; redirectTo: string }) {
-  const token = sessionStorage.getItem("admin_token");
+function ProtectedRoute({ children, redirectTo, tokenKey = "admin_token" }: { children: React.ReactNode; redirectTo: string; tokenKey?: string }) {
+  const token = sessionStorage.getItem(tokenKey);
   if (!token) {
     return <Redirect to={redirectTo} />;
   }
@@ -27,10 +28,11 @@ function Router() {
   return (
     <Switch>
       <Route path="/">
-        <ProtectedRoute redirectTo="/login">
+        <ProtectedRoute redirectTo="/survey1/login" tokenKey="survey1_token">
           <Home />
         </ProtectedRoute>
       </Route>
+      <Route path="/survey1/login" component={Survey1Login} />
       <Route path="/login" component={Login} />
       <Route path="/dashboard">
         <ProtectedRoute redirectTo="/login">
