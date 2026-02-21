@@ -38,25 +38,25 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center gap-4">
-          <ChartContainer config={config} className="w-[140px] h-[140px] shrink-0">
+        <div className="flex flex-row-reverse items-start gap-6">
+          <ChartContainer config={config} className="w-[160px] h-[160px] shrink-0">
             <PieChart>
               <ChartTooltip content={<ChartTooltipContent />} />
-              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} labelLine={false}>
+              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} labelLine={false}>
                 {data.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
             </PieChart>
           </ChartContainer>
-          <div className="flex-1 space-y-1.5 min-w-0">
+          <div className="flex-1 space-y-2 pt-2">
             {data.map((d, i) => (
-              <div key={d.name} className="flex items-center justify-between text-xs gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                  <span className="text-foreground/80 truncate">{d.name}</span>
+              <div key={d.name} className="flex items-center justify-between text-sm gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-3 h-3 rounded-sm shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                  <span className="text-foreground/80">{d.name}</span>
                 </div>
-                <span className="font-medium shrink-0">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
+                <span className="font-semibold shrink-0 text-foreground">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
               </div>
             ))}
           </div>
@@ -198,35 +198,35 @@ export default function Dashboard() {
                   </Card>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="توزيع الجنس" data={charts.genderData} dataTestId="chart-gender" />
                   <PieChartCard title="الفئات العمرية" data={charts.ageData} dataTestId="chart-age" />
                   <PieChartCard title="المناطق" data={charts.regionData} dataTestId="chart-region" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="مستوى المعرفة بالعادات" data={charts.knowledgeLevelData} dataTestId="chart-knowledge" />
                   <BarChartCard title="أهم عادة للحفاظ عليها" data={charts.habitData} dataTestId="chart-habit" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="هل تختفي العادات؟" data={charts.habitsDisappearingData} dataTestId="chart-disappearing" />
                   <PieChartCard title="اهتمام الجيل الجديد" data={charts.newGenInterestData} dataTestId="chart-newgen" />
                   <PieChartCard title="وضوح الثقافة للسياح" data={charts.touristClarityData} dataTestId="chart-clarity" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="الأسلوب البصري المفضل" data={charts.visualStyleData} dataTestId="chart-visual-style" />
                   <BarChartCard title="العنصر الثقافي المفضل" data={charts.culturalElementData} dataTestId="chart-cultural" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="طريقة الحفاظ على العادات" data={charts.preservationData} dataTestId="chart-preservation" />
                   <PieChartCard title="واقعية تجربة السائح" data={charts.touristExperienceData} dataTestId="chart-experience" />
                   <PieChartCard title="أهمية العرض البصري للسياح" data={charts.visualImportanceData} dataTestId="chart-visual-importance" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="طريقة تعريف السائح بالثقافة" data={charts.introMethodData} dataTestId="chart-intro-method" />
                   <Card data-testid="chart-radar-scores">
                     <CardHeader className="pb-2">

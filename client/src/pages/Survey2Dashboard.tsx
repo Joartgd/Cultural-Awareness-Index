@@ -31,25 +31,25 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center gap-4">
-          <ChartContainer config={config} className="w-[140px] h-[140px] shrink-0">
+        <div className="flex flex-row-reverse items-start gap-6">
+          <ChartContainer config={config} className="w-[160px] h-[160px] shrink-0">
             <PieChart>
               <ChartTooltip content={<ChartTooltipContent />} />
-              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} labelLine={false}>
+              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} labelLine={false}>
                 {data.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
             </PieChart>
           </ChartContainer>
-          <div className="flex-1 space-y-1.5 min-w-0">
+          <div className="flex-1 space-y-2 pt-2">
             {data.map((d, i) => (
-              <div key={d.name} className="flex items-center justify-between text-xs gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                  <span className="text-foreground/80 truncate">{d.name}</span>
+              <div key={d.name} className="flex items-center justify-between text-sm gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-3 h-3 rounded-sm shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                  <span className="text-foreground/80">{d.name}</span>
                 </div>
-                <span className="font-medium shrink-0">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
+                <span className="font-semibold shrink-0 text-foreground">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
               </div>
             ))}
           </div>
@@ -221,94 +221,94 @@ export default function Survey2Dashboard() {
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">البيانات الديموغرافية</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="توزيع الجنس" data={charts.genderData} dataTestId="chart2-gender" />
                   <PieChartCard title="الفئات العمرية" data={charts.ageData} dataTestId="chart2-age" />
                   <PieChartCard title="المناطق" data={charts.regionData} dataTestId="chart2-region" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">الاهتمام بالموضوع</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="مستوى الاهتمام بالعادات" data={charts.interestLevelData} dataTestId="chart2-interest" />
                   <BarChartCard title="أكثر ما يجذب في التراث" data={charts.heritageAttractionData} dataTestId="chart2-heritage" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="تجربة زيارة المواقع التراثية" data={charts.heritageVisitData} dataTestId="chart2-visit" />
                   <BarChartCard title="سبب التفاعل مع المحتوى" data={charts.engagementReasonData} dataTestId="chart2-engagement" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">تفضيلات أسلوب اللعبة</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="نوع اللعبة المفضل" data={charts.gameTypeData} dataTestId="chart2-gametype" />
                   <PieChartCard title="فردية أم جماعية" data={charts.playModeData} dataTestId="chart2-playmode" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="مدة الجلسة المناسبة" data={charts.sessionDurationData} dataTestId="chart2-session" />
                   <BarChartCard title="ما يشجع على الاستمرار" data={charts.motivationData} dataTestId="chart2-motivation" />
                   <PieChartCard title="أسلوب التجربة" data={charts.experienceStyleData} dataTestId="chart2-style" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="مستوى التحدي المفضل" data={charts.challengeLevelData} dataTestId="chart2-challenge" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">الجواز الثقافي</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="الاهتمام بالجواز الثقافي" data={charts.passportInterestData} dataTestId="chart2-passport" />
                   <BarChartCard title="محتوى الجواز المفضل" data={charts.passportContentData} dataTestId="chart2-passport-content" />
                   <PieChartCard title="ربط الجواز بمكافآت حقيقية" data={charts.passportRewardsData} dataTestId="chart2-rewards" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">التجربة والتفاعل</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="طريقة عيش العادة" data={charts.livingMethodData} dataTestId="chart2-living" />
                   <BarChartCard title="أكبر عائق لاستخدام التطبيق" data={charts.barrierData} dataTestId="chart2-barrier" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">نوع المنصة</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="تفضيل نوع المنصة" data={charts.platformData} dataTestId="chart2-platform" />
                   <BarChartCard title="ميزة رقمية جاذبة" data={charts.digitalFeatureData} dataTestId="chart2-digital" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="ما يجذب في اللعبة اللوحية" data={charts.boardGameData} dataTestId="chart2-board" />
                   <PieChartCard title="ساعات اللعب اليومية" data={charts.gamingHoursData} dataTestId="chart2-hours" />
                   <PieChartCard title="التعلم الرقمي أفضل؟" data={charts.digitalLearningData} dataTestId="chart2-learning" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="العامل الأهم في اختيار اللعبة" data={charts.choiceFactorData} dataTestId="chart2-factor" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">كأس العالم 2034</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="الاهتمام بكأس العالم 2034" data={charts.worldCupInterestData} dataTestId="chart2-wc-interest" />
                   <PieChartCard title="زيارة مواقع ثقافية أثناء كأس العالم" data={charts.worldCupCulturalVisitData} dataTestId="chart2-wc-cultural-visit" />
                   <PieChartCard title="نسخة خاصة مرتبطة بكأس العالم" data={charts.worldCupGameVersionData} dataTestId="chart2-wc-game-version" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="نوع المحتوى المرتبط بكأس العالم" data={charts.worldCupContentTypeData} dataTestId="chart2-wc-content" />
                   <PieChartCard title="جمع أختام ثقافية عند زيارة المدن" data={charts.worldCupCulturalStampsData} dataTestId="chart2-wc-stamps" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="ما تبحث عنه بجانب المباريات" data={charts.worldCupBesideMatchesData} dataTestId="chart2-wc-beside" />
                   <PieChartCard title="اقتراح أنشطة قريبة من الملاعب" data={charts.worldCupAppSuggestionsData} dataTestId="chart2-wc-suggestions" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="مكافآت حقيقية مقابل تحديات ثقافية" data={charts.worldCupRealRewardsData} dataTestId="chart2-wc-rewards" />
                   <PieChartCard title="التأثير على قرار زيارة مستقبلية" data={charts.worldCupReturnVisitData} dataTestId="chart2-wc-return" />
                   <PieChartCard title="تنافس مشجعي الدول في تحديات ثقافية" data={charts.worldCupFanCompetitionData} dataTestId="chart2-wc-competition" />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <BarChartCard title="العنصر الثقافي المرغوب اكتشافه" data={charts.worldCupCulturalElementData} dataTestId="chart2-wc-element" />
                   <PieChartCard title="عمق التجربة الثقافية المفضل" data={charts.worldCupExperienceDepthData} dataTestId="chart2-wc-depth" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">ربط القصة بالتجربة</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="هل ربط القصة بتجربة يجعل الثقافة أسهل للفهم؟" data={countBy(responses, "storyExperienceOpinion")} dataTestId="chart2-story-experience" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">الإجابات المفتوحة</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Card data-testid="open-improvement">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-base">كيف يمكن تحسين فكرة اللعبة؟</CardTitle>
