@@ -6,8 +6,11 @@ export default function Survey2Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="relative w-full overflow-hidden hero-gradient text-white">
-        <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='40' cy='40' r='2'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='80' cy='0' r='2'/%3E%3Ccircle cx='0' cy='80' r='2'/%3E%3Ccircle cx='80' cy='80' r='2'/%3E%3C/g%3E%3C/svg%3E\")" }} />
+      <div className="relative w-full overflow-hidden text-white">
+        <div className="absolute inset-0">
+          <img src="/images/hero-bg.png" alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60" />
+        </div>
         
         <div className="relative z-10 container mx-auto px-4 py-16 md:py-24">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
