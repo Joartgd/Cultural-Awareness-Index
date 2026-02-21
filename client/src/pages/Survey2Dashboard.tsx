@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { FileDown, ArrowLeft, Loader2, LogOut, Users, BarChart3 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell } from "recharts";
+import { PieChart, Pie, Cell } from "recharts";
 import type { Survey2Response } from "@shared/schema";
 
 const COLORS = ["#2D7A5F", "#D4973B", "#3B82A0", "#7C5CBF", "#D45070", "#2E8B57", "#E8A340", "#4A90C4", "#9B6ABF", "#E06080"];
@@ -72,22 +72,28 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
 }
 
 function BarChartCard({ title, data, dataTestId }: { title: string; data: { name: string; value: number }[]; dataTestId: string }) {
-  const config = { value: { label: "العدد", color: "#2D7A5F" } };
+  const total = data.reduce((s, d) => s + d.value, 0);
+  const maxVal = Math.max(...data.map(d => d.value), 1);
 
   return (
     <Card data-testid={dataTestId}>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={config} className="aspect-video max-h-[250px]">
-          <BarChart data={data} layout="vertical" margin={{ right: 20, left: 10 }}>
-            <XAxis type="number" />
-            <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="value" fill="#2D7A5F" radius={[0, 4, 4, 0]} />
-          </BarChart>
-        </ChartContainer>
+      <CardContent className="p-4">
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {data.map((d, i) => (
+            <div key={d.name} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
+                <span style={{ color: "var(--foreground)", opacity: 0.85 }}>{d.name}</span>
+                <span style={{ fontWeight: 600, color: "var(--foreground)" }}>{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
+              </div>
+              <div style={{ width: "100%", height: "14px", backgroundColor: "#f0f0f0", borderRadius: "7px", overflow: "hidden" }}>
+                <div style={{ width: `${(d.value / maxVal) * 100}%`, height: "100%", backgroundColor: COLORS[i % COLORS.length], borderRadius: "7px", transition: "width 0.5s ease" }} />
+              </div>
+            </div>
+          ))}
+        </div>
       </CardContent>
     </Card>
   );
