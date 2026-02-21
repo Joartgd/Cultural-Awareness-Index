@@ -29,7 +29,6 @@ function avgScore(data: SurveyResponse[], field: keyof SurveyResponse): number {
 }
 
 function PieChartCard({ title, data, dataTestId }: { title: string; data: { name: string; value: number }[]; dataTestId: string }) {
-  const config = Object.fromEntries(data.map((d, i) => [d.name, { label: d.name, color: COLORS[i % COLORS.length] }]));
   const total = data.reduce((s, d) => s + d.value, 0);
 
   return (
@@ -37,26 +36,39 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
       <CardHeader className="pb-2">
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="flex flex-row-reverse items-start gap-6">
-          <ChartContainer config={config} className="w-[160px] h-[160px] shrink-0">
-            <PieChart>
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} labelLine={false}>
-                {data.map((_, i) => (
-                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ChartContainer>
-          <div className="flex-1 space-y-2 pt-2">
+      <CardContent className="p-4">
+        <div style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", gap: "24px" }}>
+          <div style={{ width: "150px", height: "150px", flexShrink: 0 }}>
+            <svg viewBox="0 0 200 200" width="150" height="150">
+              {(() => {
+                let cumulative = 0;
+                return data.map((d, i) => {
+                  const pct = total > 0 ? d.value / total : 0;
+                  const startAngle = cumulative * 360;
+                  cumulative += pct;
+                  const endAngle = cumulative * 360;
+                  const startRad = ((startAngle - 90) * Math.PI) / 180;
+                  const endRad = ((endAngle - 90) * Math.PI) / 180;
+                  const largeArc = pct > 0.5 ? 1 : 0;
+                  const x1 = 100 + 80 * Math.cos(startRad);
+                  const y1 = 100 + 80 * Math.sin(startRad);
+                  const x2 = 100 + 80 * Math.cos(endRad);
+                  const y2 = 100 + 80 * Math.sin(endRad);
+                  if (pct === 0) return null;
+                  if (pct >= 0.999) return <circle key={i} cx="100" cy="100" r="80" fill={COLORS[i % COLORS.length]} />;
+                  return <path key={i} d={`M100,100 L${x1},${y1} A80,80 0 ${largeArc},1 ${x2},${y2} Z`} fill={COLORS[i % COLORS.length]} />;
+                });
+              })()}
+            </svg>
+          </div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "8px" }}>
             {data.map((d, i) => (
-              <div key={d.name} className="flex items-center justify-between text-sm gap-3">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-3 h-3 rounded-sm shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                  <span className="text-foreground/80">{d.name}</span>
+              <div key={d.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", fontSize: "13px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <div style={{ width: "12px", height: "12px", borderRadius: "2px", flexShrink: 0, backgroundColor: COLORS[i % COLORS.length] }} />
+                  <span style={{ color: "var(--foreground)", opacity: 0.8 }}>{d.name}</span>
                 </div>
-                <span className="font-semibold shrink-0 text-foreground">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
+                <span style={{ fontWeight: 600, flexShrink: 0, color: "var(--foreground)" }}>{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
               </div>
             ))}
           </div>
