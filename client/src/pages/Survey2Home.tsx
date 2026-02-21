@@ -1,17 +1,8 @@
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Survey2Form } from "@/components/Survey2Form";
-import { Gamepad2, Globe, Trophy, Users, ChevronDown } from "lucide-react";
+import { Gamepad2, Globe, Trophy, ChevronDown } from "lucide-react";
 
 export default function Survey2Home() {
-  const [responseCount, setResponseCount] = useState(0);
-
-  useEffect(() => {
-    fetch("/api/survey2/count")
-      .then(res => res.json())
-      .then(data => setResponseCount(data.count || 0))
-      .catch(() => {});
-  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,13 +46,12 @@ export default function Survey2Home() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.4 }}
-              className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 w-full max-w-lg"
+              className="grid grid-cols-3 gap-3 md:gap-4 w-full max-w-md"
             >
               {[
                 { icon: Gamepad2, label: "تفضيلات اللعب", color: "bg-white/15" },
                 { icon: Globe, label: "الجواز الثقافي", color: "bg-white/15" },
                 { icon: Trophy, label: "كأس العالم 2034", color: "bg-amber-400/20" },
-                { icon: Users, label: `${responseCount} مشارك`, color: "bg-white/15" },
               ].map((item, i) => (
                 <div key={i} className={`flex flex-col items-center gap-2 p-3 rounded-xl ${item.color} backdrop-blur-sm border border-white/10`}>
                   <item.icon className="w-5 h-5 text-white/90" />
