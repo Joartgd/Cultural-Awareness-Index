@@ -9,7 +9,7 @@ import { Link } from "wouter";
 import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from "recharts";
 import type { SurveyResponse } from "@shared/schema";
 
-const COLORS = ["#8B5E3C", "#C19A6B", "#4A7C59", "#D4A76A", "#6B4226", "#A0522D", "#2E8B57", "#CD853F", "#556B2F", "#DEB887"];
+const COLORS = ["#2D7A5F", "#D4973B", "#3B82A0", "#7C5CBF", "#D45070", "#2E8B57", "#E8A340", "#4A90C4", "#9B6ABF", "#E06080"];
 
 function countBy(data: SurveyResponse[], field: keyof SurveyResponse): { name: string; value: number }[] {
   const counts: Record<string, number> = {};
@@ -38,26 +38,28 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={config} className="aspect-square max-h-[250px] mx-auto">
-          <PieChart>
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, value }) => `${name} (${total > 0 ? Math.round(value/total*100) : 0}%)`} labelLine={false}>
-              {data.map((_, i) => (
-                <Cell key={i} fill={COLORS[i % COLORS.length]} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ChartContainer>
-        <div className="mt-3 space-y-1.5">
-          {data.map((d, i) => (
-            <div key={d.name} className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                <span className="text-foreground/80">{d.name}</span>
+        <div className="flex items-center gap-4">
+          <ChartContainer config={config} className="w-[140px] h-[140px] shrink-0">
+            <PieChart>
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} labelLine={false}>
+                {data.map((_, i) => (
+                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+          <div className="flex-1 space-y-1.5 min-w-0">
+            {data.map((d, i) => (
+              <div key={d.name} className="flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                  <span className="text-foreground/80 truncate">{d.name}</span>
+                </div>
+                <span className="font-medium shrink-0">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
               </div>
-              <span className="font-medium">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>
@@ -65,7 +67,7 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
 }
 
 function BarChartCard({ title, data, dataTestId }: { title: string; data: { name: string; value: number }[]; dataTestId: string }) {
-  const config = { value: { label: "العدد", color: "#8B5E3C" } };
+  const config = { value: { label: "العدد", color: "#2D7A5F" } };
 
   return (
     <Card data-testid={dataTestId}>
@@ -78,7 +80,7 @@ function BarChartCard({ title, data, dataTestId }: { title: string; data: { name
             <XAxis type="number" />
             <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12 }} />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="value" fill="#8B5E3C" radius={[0, 4, 4, 0]} />
+            <Bar dataKey="value" fill="#2D7A5F" radius={[0, 4, 4, 0]} />
           </BarChart>
         </ChartContainer>
       </CardContent>

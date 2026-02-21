@@ -31,26 +31,28 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={config} className="aspect-square max-h-[250px] mx-auto">
-          <PieChart>
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, value }) => `${name} (${total > 0 ? Math.round(value/total*100) : 0}%)`} labelLine={false}>
-              {data.map((_, i) => (
-                <Cell key={i} fill={COLORS[i % COLORS.length]} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ChartContainer>
-        <div className="mt-3 space-y-1.5">
-          {data.map((d, i) => (
-            <div key={d.name} className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                <span className="text-foreground/80">{d.name}</span>
+        <div className="flex items-center gap-4">
+          <ChartContainer config={config} className="w-[140px] h-[140px] shrink-0">
+            <PieChart>
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} labelLine={false}>
+                {data.map((_, i) => (
+                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ChartContainer>
+          <div className="flex-1 space-y-1.5 min-w-0">
+            {data.map((d, i) => (
+              <div key={d.name} className="flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+                  <span className="text-foreground/80 truncate">{d.name}</span>
+                </div>
+                <span className="font-medium shrink-0">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
               </div>
-              <span className="font-medium">{d.value} ({total > 0 ? Math.round(d.value/total*100) : 0}%)</span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>
