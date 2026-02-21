@@ -224,6 +224,7 @@ export async function registerRoutes(
         dailyGamingHours: "ساعات اللعب اليومية",
         digitalLearningBetter: "التعلم الرقمي أفضل",
         gameChoiceFactor: "عامل اختيار اللعبة",
+        storyExperienceOpinion: "ربط القصة بتجربة لفهم الثقافة",
         improvementSuggestion: "اقتراح تحسين اللعبة",
         recommendationReason: "سبب التوصية باللعبة",
       };

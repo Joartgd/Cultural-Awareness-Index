@@ -27,7 +27,8 @@ function ProtectedRoute({ children, redirectTo, tokenKey = "admin_token" }: { ch
 function Router() {
   return (
     <Switch>
-      <Route path="/">
+      <Route path="/" component={Survey2Home} />
+      <Route path="/survey1">
         <ProtectedRoute redirectTo="/survey1/login" tokenKey="survey1_token">
           <Home />
         </ProtectedRoute>

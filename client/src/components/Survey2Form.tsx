@@ -56,6 +56,7 @@ const formSchema = z.object({
   dailyGamingHours: z.string({ required_error: "مطلوب" }),
   digitalLearningBetter: z.string({ required_error: "مطلوب" }),
   gameChoiceFactor: z.string({ required_error: "مطلوب" }),
+  storyExperienceOpinion: z.string().optional(),
   improvementSuggestion: z.string().optional(),
   recommendationReason: z.string().optional(),
 });
@@ -952,6 +953,25 @@ export function Survey2Form() {
               </div>
             </CardHeader>
             <CardContent className="space-y-8 pt-6">
+
+              <FormField
+                control={form.control}
+                name="storyExperienceOpinion"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل ربط القصة بتجربة (مثلاً شرب القهوة مع شرح معناها) يجعل الثقافة أسهل للفهم؟</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        data-testid="textarea-storyExperienceOpinion"
+                        placeholder="اكتب رأيك هنا..."
+                        className="bg-background min-h-[120px] resize-y"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}

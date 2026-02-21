@@ -27,7 +27,7 @@ export default function Survey1Login() {
       if (res.ok) {
         const data = await res.json();
         sessionStorage.setItem("survey1_token", data.token);
-        setLocation("/");
+        setLocation("/survey1");
       } else {
         setError("الرقم السري غير صحيح");
       }
