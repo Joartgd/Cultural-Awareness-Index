@@ -19,7 +19,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { User, Heart, Gamepad2, Stamp, Sparkles, Monitor, Send, MessageSquare } from "lucide-react";
+import { User, Heart, Gamepad2, Stamp, Sparkles, Monitor, Send, MessageSquare, Trophy } from "lucide-react";
 
 const regionCities: Record<string, string[]> = {
   "الوسطى": ["الرياض", "بريدة", "عنيزة", "الخرج", "الدوادمي", "المجمعة", "شقراء", "الزلفي", "الأفلاج", "حوطة بني تميم"],
@@ -56,6 +56,18 @@ const formSchema = z.object({
   dailyGamingHours: z.string({ required_error: "مطلوب" }),
   digitalLearningBetter: z.string({ required_error: "مطلوب" }),
   gameChoiceFactor: z.string({ required_error: "مطلوب" }),
+  worldCupInterest: z.string({ required_error: "مطلوب" }),
+  worldCupCulturalVisit: z.string({ required_error: "مطلوب" }),
+  worldCupGameVersion: z.string({ required_error: "مطلوب" }),
+  worldCupContentType: z.string({ required_error: "مطلوب" }),
+  worldCupCulturalStamps: z.string({ required_error: "مطلوب" }),
+  worldCupBesideMatches: z.string({ required_error: "مطلوب" }),
+  worldCupAppSuggestions: z.string({ required_error: "مطلوب" }),
+  worldCupRealRewards: z.string({ required_error: "مطلوب" }),
+  worldCupReturnVisit: z.string({ required_error: "مطلوب" }),
+  worldCupFanCompetition: z.string({ required_error: "مطلوب" }),
+  worldCupCulturalElement: z.string({ required_error: "مطلوب" }),
+  worldCupExperienceDepth: z.string({ required_error: "مطلوب" }),
   storyExperienceOpinion: z.string().optional(),
   improvementSuggestion: z.string().optional(),
   recommendationReason: z.string().optional(),
@@ -938,7 +950,412 @@ export function Survey2Form() {
           </Card>
         </motion.div>
 
-        {/* Section 7: Open-ended Questions */}
+        {/* Section 7: FIFA World Cup 2034 */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
+          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
+            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Trophy className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl text-primary">كأس العالم 2034</CardTitle>
+                  <CardDescription>رأيك حول تجربة كأس العالم في المملكة العربية السعودية</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-8 pt-6">
+
+              <FormField
+                control={form.control}
+                name="worldCupInterest"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ما مدى اهتمامك بمتابعة أو حضور كأس العالم 2034 في المملكة؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupInterest"
+                      >
+                        {["مرتفع جدًا", "مرتفع", "متوسط", "منخفض", "لا أهتم"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupInterest-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupCulturalVisit"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل ترى أن استضافة المملكة لكأس العالم 2034 تزيد رغبتك في زيارة مواقع ثقافية وتراثية أثناء رحلتك؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupCulturalVisit"
+                      >
+                        {["نعم جدًا", "نعم", "ربما", "لا"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupCulturalVisit-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupGameVersion"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل تفضل وجود نسخة خاصة من اللعبة مرتبطة بكأس العالم 2034؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupGameVersion"
+                      >
+                        {["نعم", "لا", "لا يهمني"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupGameVersion-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupContentType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ما نوع المحتوى الذي تود رؤيته ضمن تجربة مرتبطة بكأس العالم؟</FormLabel>
+                    {!showOther.worldCupContentType ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOther(prev => ({ ...prev, worldCupContentType: true }));
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-worldCupContentType" className="bg-background">
+                            <SelectValue placeholder="اختر إجابة" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="تحديات مرتبطة بالمدن المستضيفة">تحديات مرتبطة بالمدن المستضيفة</SelectItem>
+                          <SelectItem value="معلومات عن ثقافة كل منطقة">معلومات عن ثقافة كل منطقة</SelectItem>
+                          <SelectItem value="قصص عن الضيافة السعودية">قصص عن الضيافة السعودية</SelectItem>
+                          <SelectItem value="مسابقات بين مشجعي الدول">مسابقات بين مشجعي الدول</SelectItem>
+                          <SelectItem value="خرائط تفاعلية للملاعب والمعالم">خرائط تفاعلية للملاعب والمعالم</SelectItem>
+                          <SelectItem value="__other__">أخرى</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input data-testid="input-worldCupContentType-other" placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="sm" data-testid="button-back-worldCupContentType" onClick={() => { setShowOther(prev => ({ ...prev, worldCupContentType: false })); field.onChange(""); }}>
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupCulturalStamps"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل تحفزك فكرة جمع "أختام ثقافية" عند زيارة مدن كأس العالم؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupCulturalStamps"
+                      >
+                        {["نعم جدًا", "نعم", "محايد", "لا"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupCulturalStamps-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupBesideMatches"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>عند زيارتك للمملكة خلال كأس العالم، ما الذي تبحث عنه بجانب حضور المباريات؟</FormLabel>
+                    {!showOther.worldCupBesideMatches ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOther(prev => ({ ...prev, worldCupBesideMatches: true }));
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-worldCupBesideMatches" className="bg-background">
+                            <SelectValue placeholder="اختر إجابة" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="تجارب ثقافية">تجارب ثقافية</SelectItem>
+                          <SelectItem value="فعاليات ترفيهية">فعاليات ترفيهية</SelectItem>
+                          <SelectItem value="مطاعم وأطعمة محلية">مطاعم وأطعمة محلية</SelectItem>
+                          <SelectItem value="جولات سياحية">جولات سياحية</SelectItem>
+                          <SelectItem value="تسوق">تسوق</SelectItem>
+                          <SelectItem value="لا أهتم بغير المباريات">لا أهتم بغير المباريات</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input data-testid="input-worldCupBesideMatches-other" placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="sm" data-testid="button-back-worldCupBesideMatches" onClick={() => { setShowOther(prev => ({ ...prev, worldCupBesideMatches: false })); field.onChange(""); }}>
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupAppSuggestions"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل تفضل أن يقترح لك التطبيق أنشطة وتجارب قريبة من الملاعب قبل أو بعد المباراة؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupAppSuggestions"
+                      >
+                        {["نعم", "لا", "ربما"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupAppSuggestions-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupRealRewards"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل تحفزك مكافآت حقيقية (خصومات – دخول فعاليات – هدايا تذكارية) مقابل إكمال تحديات ثقافية أثناء كأس العالم؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupRealRewards"
+                      >
+                        {["نعم جدًا", "نعم", "ربما", "لا"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupRealRewards-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupReturnVisit"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل تعتقد أن تجربتك الثقافية خلال كأس العالم قد تؤثر على قرارك بزيارة المملكة مرة أخرى مستقبلًا؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupReturnVisit"
+                      >
+                        {["نعم", "ربما", "لا"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupReturnVisit-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupFanCompetition"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل تحب فكرة تنافس مشجعي الدول المختلفة في تحديات ثقافية أثناء كأس العالم؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupFanCompetition"
+                      >
+                        {["نعم جدًا", "نعم", "محايد", "لا"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupFanCompetition-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupCulturalElement"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ما العنصر الثقافي الذي ترغب في اكتشافه أكثر خلال كأس العالم؟</FormLabel>
+                    {!showOther.worldCupCulturalElement ? (
+                      <Select onValueChange={(val) => {
+                        if (val === "__other__") {
+                          setShowOther(prev => ({ ...prev, worldCupCulturalElement: true }));
+                          field.onChange("");
+                        } else {
+                          field.onChange(val);
+                        }
+                      }} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-worldCupCulturalElement" className="bg-background">
+                            <SelectValue placeholder="اختر إجابة" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="الضيافة">الضيافة</SelectItem>
+                          <SelectItem value="الفنون">الفنون</SelectItem>
+                          <SelectItem value="الموسيقى">الموسيقى</SelectItem>
+                          <SelectItem value="العادات الاجتماعية">العادات الاجتماعية</SelectItem>
+                          <SelectItem value="التراث المعماري">التراث المعماري</SelectItem>
+                          <SelectItem value="المهرجانات">المهرجانات</SelectItem>
+                          <SelectItem value="__other__">أخرى</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input data-testid="input-worldCupCulturalElement-other" placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="sm" data-testid="button-back-worldCupCulturalElement" onClick={() => { setShowOther(prev => ({ ...prev, worldCupCulturalElement: false })); field.onChange(""); }}>
+                          العودة للقائمة
+                        </Button>
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="worldCupExperienceDepth"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>هل تفضل أن تكون التجربة الثقافية المرتبطة بكأس العالم سريعة ومختصرة، أم متعمقة وتفصيلية؟</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-worldCupExperienceDepth"
+                      >
+                        {["سريعة ومختصرة", "متوسطة", "متعمقة", "حسب الوقت المتاح"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-worldCupExperienceDepth-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Section 8: Open-ended Questions */}
         <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
           <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
             <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">

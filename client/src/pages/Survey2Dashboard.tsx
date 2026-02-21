@@ -146,6 +146,18 @@ export default function Survey2Dashboard() {
       gamingHoursData: countBy(responses, "dailyGamingHours"),
       digitalLearningData: countBy(responses, "digitalLearningBetter"),
       choiceFactorData: countBy(responses, "gameChoiceFactor"),
+      worldCupInterestData: countBy(responses, "worldCupInterest"),
+      worldCupCulturalVisitData: countBy(responses, "worldCupCulturalVisit"),
+      worldCupGameVersionData: countBy(responses, "worldCupGameVersion"),
+      worldCupContentTypeData: countBy(responses, "worldCupContentType"),
+      worldCupCulturalStampsData: countBy(responses, "worldCupCulturalStamps"),
+      worldCupBesideMatchesData: countBy(responses, "worldCupBesideMatches"),
+      worldCupAppSuggestionsData: countBy(responses, "worldCupAppSuggestions"),
+      worldCupRealRewardsData: countBy(responses, "worldCupRealRewards"),
+      worldCupReturnVisitData: countBy(responses, "worldCupReturnVisit"),
+      worldCupFanCompetitionData: countBy(responses, "worldCupFanCompetition"),
+      worldCupCulturalElementData: countBy(responses, "worldCupCulturalElement"),
+      worldCupExperienceDepthData: countBy(responses, "worldCupExperienceDepth"),
     };
   }, [responses]);
 
@@ -262,6 +274,30 @@ export default function Survey2Dashboard() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <BarChartCard title="العامل الأهم في اختيار اللعبة" data={charts.choiceFactorData} dataTestId="chart2-factor" />
+                </div>
+
+                <h3 className="text-lg font-bold text-primary">كأس العالم 2034</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <BarChartCard title="الاهتمام بكأس العالم 2034" data={charts.worldCupInterestData} dataTestId="chart2-wc-interest" />
+                  <PieChartCard title="زيارة مواقع ثقافية أثناء كأس العالم" data={charts.worldCupCulturalVisitData} dataTestId="chart2-wc-cultural-visit" />
+                  <PieChartCard title="نسخة خاصة مرتبطة بكأس العالم" data={charts.worldCupGameVersionData} dataTestId="chart2-wc-game-version" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <BarChartCard title="نوع المحتوى المرتبط بكأس العالم" data={charts.worldCupContentTypeData} dataTestId="chart2-wc-content" />
+                  <PieChartCard title="جمع أختام ثقافية عند زيارة المدن" data={charts.worldCupCulturalStampsData} dataTestId="chart2-wc-stamps" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <BarChartCard title="ما تبحث عنه بجانب المباريات" data={charts.worldCupBesideMatchesData} dataTestId="chart2-wc-beside" />
+                  <PieChartCard title="اقتراح أنشطة قريبة من الملاعب" data={charts.worldCupAppSuggestionsData} dataTestId="chart2-wc-suggestions" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <PieChartCard title="مكافآت حقيقية مقابل تحديات ثقافية" data={charts.worldCupRealRewardsData} dataTestId="chart2-wc-rewards" />
+                  <PieChartCard title="التأثير على قرار زيارة مستقبلية" data={charts.worldCupReturnVisitData} dataTestId="chart2-wc-return" />
+                  <PieChartCard title="تنافس مشجعي الدول في تحديات ثقافية" data={charts.worldCupFanCompetitionData} dataTestId="chart2-wc-competition" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <BarChartCard title="العنصر الثقافي المرغوب اكتشافه" data={charts.worldCupCulturalElementData} dataTestId="chart2-wc-element" />
+                  <PieChartCard title="عمق التجربة الثقافية المفضل" data={charts.worldCupExperienceDepthData} dataTestId="chart2-wc-depth" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">ربط القصة بالتجربة</h3>
