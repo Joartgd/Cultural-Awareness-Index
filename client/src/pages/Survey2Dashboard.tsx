@@ -8,7 +8,7 @@ import { Link, useLocation } from "wouter";
 import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell } from "recharts";
 import type { Survey2Response } from "@shared/schema";
 
-const COLORS = ["#8B5E3C", "#C19A6B", "#4A7C59", "#D4A76A", "#6B4226", "#A0522D", "#2E8B57", "#CD853F", "#556B2F", "#DEB887"];
+const COLORS = ["#2D7A5F", "#D4973B", "#3B82A0", "#7C5CBF", "#D45070", "#2E8B57", "#E8A340", "#4A90C4", "#9B6ABF", "#E06080"];
 
 function countBy(data: Survey2Response[], field: keyof Survey2Response): { name: string; value: number }[] {
   const counts: Record<string, number> = {};
@@ -58,7 +58,7 @@ function PieChartCard({ title, data, dataTestId }: { title: string; data: { name
 }
 
 function BarChartCard({ title, data, dataTestId }: { title: string; data: { name: string; value: number }[]; dataTestId: string }) {
-  const config = { value: { label: "العدد", color: "#8B5E3C" } };
+  const config = { value: { label: "العدد", color: "#2D7A5F" } };
 
   return (
     <Card data-testid={dataTestId}>
@@ -71,7 +71,7 @@ function BarChartCard({ title, data, dataTestId }: { title: string; data: { name
             <XAxis type="number" />
             <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="value" fill="#8B5E3C" radius={[0, 4, 4, 0]} />
+            <Bar dataKey="value" fill="#2D7A5F" radius={[0, 4, 4, 0]} />
           </BarChart>
         </ChartContainer>
       </CardContent>

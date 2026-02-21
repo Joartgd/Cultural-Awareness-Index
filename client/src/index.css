@@ -9,59 +9,48 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   
-  /* Earthy Saudi Palette */
-  /* Primary: Deep Clay/Terracotta */
-  --color-primary: hsl(24 45% 35%); 
-  --color-primary-foreground: hsl(40 30% 96%);
+  --color-primary: hsl(162 50% 28%);
+  --color-primary-foreground: hsl(0 0% 100%);
   
-  /* Secondary: Soft Sand */
-  --color-secondary: hsl(35 30% 85%);
-  --color-secondary-foreground: hsl(24 45% 20%);
+  --color-secondary: hsl(42 45% 90%);
+  --color-secondary-foreground: hsl(162 50% 20%);
   
-  /* Accent: Palm Green (Subtle) */
-  --color-accent: hsl(140 25% 45%);
+  --color-accent: hsl(38 75% 55%);
   --color-accent-foreground: hsl(0 0% 100%);
   
-  /* Backgrounds */
-  --color-background: hsl(36 25% 97%); /* Light warm beige */
-  --color-foreground: hsl(20 15% 20%); /* Deep brown text */
+  --color-background: hsl(210 20% 98%);
+  --color-foreground: hsl(220 20% 18%);
   
-  /* Cards */
-  --color-card: hsl(36 30% 94%);
-  --color-card-foreground: hsl(20 15% 20%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(220 20% 18%);
   
-  /* Muted */
-  --color-muted: hsl(30 20% 88%);
-  --color-muted-foreground: hsl(20 10% 40%);
+  --color-muted: hsl(210 15% 93%);
+  --color-muted-foreground: hsl(220 10% 46%);
 
-  /* Borders */
-  --color-border: hsl(30 15% 82%);
-  --color-input: hsl(30 15% 82%);
-  --color-ring: hsl(24 45% 35%);
+  --color-border: hsl(210 15% 88%);
+  --color-input: hsl(210 15% 88%);
+  --color-ring: hsl(162 50% 28%);
 
-  /* Destructive */
-  --color-destructive: hsl(0 60% 45%);
+  --color-destructive: hsl(0 65% 51%);
   --color-destructive-foreground: hsl(0 0% 98%);
 
-  /* Popovers */
-  --color-popover: hsl(36 25% 97%);
-  --color-popover-foreground: hsl(20 15% 20%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(220 20% 18%);
   
-  /* Charts - Earthy Tones */
-  --color-chart-1: hsl(24 45% 35%); /* Clay */
-  --color-chart-2: hsl(140 25% 45%); /* Palm */
-  --color-chart-3: hsl(45 60% 45%); /* Gold/Ochre */
-  --color-chart-4: hsl(180 25% 35%); /* Deep Sea (Red Sea) */
-  --color-chart-5: hsl(20 15% 25%); /* Dark Earth */
+  --color-chart-1: hsl(162 50% 28%);
+  --color-chart-2: hsl(38 75% 55%);
+  --color-chart-3: hsl(200 60% 45%);
+  --color-chart-4: hsl(280 40% 50%);
+  --color-chart-5: hsl(340 55% 50%);
 
-  --color-sidebar: hsl(36 30% 94%);
-  --color-sidebar-foreground: hsl(20 15% 20%);
-  --color-sidebar-primary: hsl(24 45% 35%);
-  --color-sidebar-primary-foreground: hsl(40 30% 96%);
-  --color-sidebar-accent: hsl(35 30% 85%);
-  --color-sidebar-accent-foreground: hsl(24 45% 20%);
-  --color-sidebar-border: hsl(30 15% 82%);
-  --color-sidebar-ring: hsl(24 45% 35%);
+  --color-sidebar: hsl(0 0% 100%);
+  --color-sidebar-foreground: hsl(220 20% 18%);
+  --color-sidebar-primary: hsl(162 50% 28%);
+  --color-sidebar-primary-foreground: hsl(0 0% 100%);
+  --color-sidebar-accent: hsl(42 45% 90%);
+  --color-sidebar-accent-foreground: hsl(162 50% 20%);
+  --color-sidebar-border: hsl(210 15% 88%);
+  --color-sidebar-ring: hsl(162 50% 28%);
 
   --font-sans: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
   --font-heading: 'Cairo', sans-serif;
@@ -84,5 +73,25 @@
   input, textarea, select, button, label, p, span, div {
     text-align: right;
     direction: rtl;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  .section-gradient-1 {
+    background: linear-gradient(135deg, hsl(162 50% 28% / 0.06), hsl(162 50% 28% / 0.02));
+  }
+  .section-gradient-2 {
+    background: linear-gradient(135deg, hsl(38 75% 55% / 0.06), hsl(38 75% 55% / 0.02));
+  }
+  .section-gradient-3 {
+    background: linear-gradient(135deg, hsl(200 60% 45% / 0.06), hsl(200 60% 45% / 0.02));
+  }
+  .hero-gradient {
+    background: linear-gradient(160deg, hsl(162 55% 22%) 0%, hsl(162 45% 30%) 40%, hsl(38 60% 45%) 100%);
   }
 }

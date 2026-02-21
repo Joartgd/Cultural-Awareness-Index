@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,9 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { User, Heart, Gamepad2, Stamp, Sparkles, Monitor, Send, MessageSquare, Trophy } from "lucide-react";
+import { User, Heart, Gamepad2, Stamp, Sparkles, Monitor, Send, MessageSquare, Trophy, CheckCircle2 } from "lucide-react";
 
 const regionCities: Record<string, string[]> = {
   "الوسطى": ["الرياض", "بريدة", "عنيزة", "الخرج", "الدوادمي", "المجمعة", "شقراء", "الزلفي", "الأفلاج", "حوطة بني تميم"],
@@ -73,16 +71,152 @@ const formSchema = z.object({
   recommendationReason: z.string().optional(),
 });
 
+const sections = [
+  { id: "demographics", icon: User, title: "بيانات المشارك", color: "primary" },
+  { id: "interest", icon: Heart, title: "الاهتمام بالموضوع", color: "accent" },
+  { id: "gameStyle", icon: Gamepad2, title: "أسلوب اللعبة", color: "primary" },
+  { id: "passport", icon: Stamp, title: "الجواز الثقافي", color: "accent" },
+  { id: "experience", icon: Sparkles, title: "التجربة والتفاعل", color: "primary" },
+  { id: "platform", icon: Monitor, title: "نوع المنصة", color: "accent" },
+  { id: "worldCup", icon: Trophy, title: "كأس العالم 2034", color: "primary" },
+  { id: "openEnded", icon: MessageSquare, title: "رأيك يهمنا", color: "accent" },
+];
+
+function SectionCard({ index, icon: Icon, title, description, colorClass, children }: {
+  index: number;
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  colorClass: string;
+  children: React.ReactNode;
+}) {
+  const isGreen = colorClass === "primary";
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.5 }}
+    >
+      <div className="bg-white rounded-2xl shadow-sm border border-border/40 overflow-hidden hover:shadow-md transition-shadow">
+        <div className={`px-5 py-4 flex items-center gap-3 ${isGreen ? "bg-primary/[0.04]" : "bg-amber-50/60"}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold text-white ${isGreen ? "bg-primary" : "bg-accent"}`}>
+            {index}
+          </div>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isGreen ? "bg-primary/10" : "bg-accent/10"}`}>
+            <Icon className={`w-[18px] h-[18px] ${isGreen ? "text-primary" : "text-accent"}`} />
+          </div>
+          <div className="flex-1">
+            <h3 className={`text-base font-bold ${isGreen ? "text-primary" : "text-amber-700"}`}>{title}</h3>
+            <p className="text-xs text-muted-foreground">{description}</p>
+          </div>
+        </div>
+        <div className="p-5 space-y-6">
+          {children}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function QuestionLabel({ num, text, required = true }: { num: number; text: string; required?: boolean }) {
+  return (
+    <FormLabel className="flex items-start gap-2 text-sm leading-relaxed">
+      <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-muted text-[10px] font-bold text-muted-foreground mt-0.5 shrink-0">{num}</span>
+      <span>{text}{required && <span className="text-destructive mr-1">*</span>}</span>
+    </FormLabel>
+  );
+}
+
+function RadioQuestion({ options, field, testId }: { options: string[]; field: any; testId: string }) {
+  return (
+    <RadioGroup
+      onValueChange={field.onChange}
+      defaultValue={field.value}
+      className="flex flex-col gap-1.5 mt-2"
+      data-testid={testId}
+    >
+      {options.map((val) => (
+        <FormItem key={val} className="flex items-center space-x-3 space-x-reverse p-0 m-0">
+          <FormControl>
+            <RadioGroupItem value={val} data-testid={`${testId}-${val}`} className="shrink-0" />
+          </FormControl>
+          <FormLabel className="font-normal cursor-pointer text-foreground/75 text-sm">{val}</FormLabel>
+        </FormItem>
+      ))}
+    </RadioGroup>
+  );
+}
+
+function SelectQuestion({ options, field, testId, placeholder = "اختر إجابة", hasOther = false, showOther = false, onOther, onBack }: {
+  options: string[];
+  field: any;
+  testId: string;
+  placeholder?: string;
+  hasOther?: boolean;
+  showOther?: boolean;
+  onOther?: () => void;
+  onBack?: () => void;
+}) {
+  if (hasOther && showOther) {
+    return (
+      <div className="flex gap-2 mt-2">
+        <FormControl>
+          <Input data-testid={`${testId}-other`} placeholder="اكتب إجابتك..." {...field} className="bg-white flex-1 text-sm" />
+        </FormControl>
+        <Button type="button" variant="outline" size="sm" data-testid={`button-back-${testId}`} onClick={onBack} className="text-xs">
+          العودة
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <Select onValueChange={(val) => {
+      if (val === "__other__" && onOther) {
+        onOther();
+        field.onChange("");
+      } else {
+        field.onChange(val);
+      }
+    }} defaultValue={field.value}>
+      <FormControl>
+        <SelectTrigger data-testid={testId} className="bg-white text-sm mt-2">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent>
+        {options.map(opt => (
+          <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+        ))}
+        {hasOther && <SelectItem value="__other__">أخرى</SelectItem>}
+      </SelectContent>
+    </Select>
+  );
+}
+
 export function Survey2Form() {
   const [, setLocation] = useLocation();
   const [showOtherCity, setShowOtherCity] = useState(false);
   const [showOther, setShowOther] = useState<Record<string, boolean>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
   });
 
+  const watchedValues = form.watch();
+  const progress = useMemo(() => {
+    const requiredFields = Object.keys(formSchema.shape).filter(k => !["storyExperienceOpinion", "improvementSuggestion", "recommendationReason"].includes(k));
+    const filled = requiredFields.filter(k => {
+      const val = watchedValues[k as keyof typeof watchedValues];
+      return val && val.length > 0;
+    }).length;
+    return Math.round((filled / requiredFields.length) * 100);
+  }, [watchedValues]);
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
     try {
       const res = await fetch("/api/survey2", {
         method: "POST",
@@ -93,1365 +227,420 @@ export function Survey2Form() {
       setLocation("/survey2/success");
     } catch (error) {
       console.error("Submit error:", error);
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
-  const fadeIn = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
+  let qNum = 0;
+  const q = () => ++qNum;
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-3xl mx-auto py-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-2xl mx-auto">
         
+        <div className="sticky top-14 z-30 bg-background/90 backdrop-blur-md py-3 -mx-4 px-4 border-b border-border/30">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-medium text-muted-foreground">تقدم الاستبيان</span>
+            <span className="text-xs font-bold text-primary">{progress}%</span>
+          </div>
+          <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+            <motion.div
+              className="h-full bg-gradient-to-l from-primary to-emerald-500 rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+            />
+          </div>
+          <div className="flex justify-between mt-2 gap-1">
+            {sections.map((s, i) => (
+              <div key={s.id} className="flex flex-col items-center gap-0.5">
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold transition-colors ${
+                  i < Math.ceil((progress / 100) * sections.length) ? "bg-primary text-white" : "bg-muted text-muted-foreground"
+                }`}>
+                  {i < Math.ceil((progress / 100) * sections.length) ? <CheckCircle2 className="w-3.5 h-3.5" /> : i + 1}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Section 1: Demographics */}
-        <motion.div initial="hidden" animate="visible" variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <User className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">بيانات المشارك</CardTitle>
-                  <CardDescription>نبدأ ببعض المعلومات الأساسية عنك</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6 pt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="gender"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>الجنس <span className="text-destructive">*</span></FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-gender" className="bg-background">
-                            <SelectValue placeholder="اختر الجنس" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="ذكر">ذكر</SelectItem>
-                          <SelectItem value="انثى">انثى</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="age"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>العمر <span className="text-destructive">*</span></FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-age" className="bg-background">
-                            <SelectValue placeholder="الفئة العمرية" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="10-15">10-15</SelectItem>
-                          <SelectItem value="15-20">15-20</SelectItem>
-                          <SelectItem value="20-25">20-25</SelectItem>
-                          <SelectItem value="25-30">25-30</SelectItem>
-                          <SelectItem value="30+">30+</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name="region"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>من أي منطقة في السعودية؟ <span className="text-destructive">*</span></FormLabel>
-                    <Select onValueChange={(val) => {
-                      field.onChange(val);
-                      form.setValue("city", "");
-                      setShowOtherCity(val === "خارج السعودية");
-                    }} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-region" className="bg-background">
-                          <SelectValue placeholder="المنطقة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="الوسطى">الوسطى</SelectItem>
-                        <SelectItem value="الغربية">الغربية</SelectItem>
-                        <SelectItem value="الشرقية">الشرقية</SelectItem>
-                        <SelectItem value="الشمالية">الشمالية</SelectItem>
-                        <SelectItem value="الجنوبية">الجنوبية</SelectItem>
-                        <SelectItem value="خارج السعودية">خارج السعودية</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
+        <SectionCard index={1} icon={User} title="بيانات المشارك" description="نبدأ ببعض المعلومات الأساسية عنك" colorClass="primary">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <FormField control={form.control} name="gender" render={({ field }) => (
+              <FormItem>
+                <QuestionLabel num={q()} text="الجنس" />
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl><SelectTrigger data-testid="select-gender" className="bg-white text-sm mt-2"><SelectValue placeholder="اختر الجنس" /></SelectTrigger></FormControl>
+                  <SelectContent>
+                    <SelectItem value="ذكر">ذكر</SelectItem>
+                    <SelectItem value="انثى">انثى</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )} />
+            <FormField control={form.control} name="age" render={({ field }) => (
+              <FormItem>
+                <QuestionLabel num={q()} text="العمر" />
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl><SelectTrigger data-testid="select-age" className="bg-white text-sm mt-2"><SelectValue placeholder="الفئة العمرية" /></SelectTrigger></FormControl>
+                  <SelectContent>
+                    {["10-15", "15-20", "20-25", "25-30", "30+"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )} />
+          </div>
+          <FormField control={form.control} name="region" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="من أي منطقة في السعودية؟" />
+              <Select onValueChange={(val) => { field.onChange(val); form.setValue("city", ""); setShowOtherCity(val === "خارج السعودية"); }} defaultValue={field.value}>
+                <FormControl><SelectTrigger data-testid="select-region" className="bg-white text-sm mt-2"><SelectValue placeholder="المنطقة" /></SelectTrigger></FormControl>
+                <SelectContent>
+                  {["الوسطى", "الغربية", "الشرقية", "الشمالية", "الجنوبية", "خارج السعودية"].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="city" render={({ field }) => {
+            const selectedRegion = form.watch("region");
+            const cities = selectedRegion ? (regionCities[selectedRegion] || []) : [];
+            const isOutside = selectedRegion === "خارج السعودية";
+            return (
+              <FormItem>
+                <QuestionLabel num={q()} text="من أي مدينة؟" />
+                {!showOtherCity && !isOutside ? (
+                  <Select onValueChange={(val) => { if (val === "__other__") { setShowOtherCity(true); field.onChange(""); } else { field.onChange(val); } }} value={field.value} disabled={!selectedRegion}>
+                    <FormControl><SelectTrigger data-testid="select-city" className="bg-white text-sm mt-2"><SelectValue placeholder={selectedRegion ? "اختر المدينة" : "اختر المنطقة أولاً"} /></SelectTrigger></FormControl>
+                    <SelectContent>
+                      {cities.map(city => <SelectItem key={city} value={city}>{city}</SelectItem>)}
+                      <SelectItem value="__other__">أخرى (اكتب اسم المدينة)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <div className="flex gap-2 mt-2">
+                    <FormControl><Input data-testid="input-city" placeholder="اكتب اسم المدينة..." {...field} className="bg-white flex-1 text-sm" /></FormControl>
+                    {!isOutside && <Button type="button" variant="outline" size="sm" data-testid="button-back-city-list" onClick={() => { setShowOtherCity(false); field.onChange(""); }} className="text-xs">العودة</Button>}
+                  </div>
                 )}
-              />
+                <FormMessage />
+              </FormItem>
+            );
+          }} />
+        </SectionCard>
 
-              <FormField
-                control={form.control}
-                name="city"
-                render={({ field }) => {
-                  const selectedRegion = form.watch("region");
-                  const cities = selectedRegion ? (regionCities[selectedRegion] || []) : [];
-                  const isOutside = selectedRegion === "خارج السعودية";
+        {/* Section 2: Interest */}
+        <SectionCard index={2} icon={Heart} title="أسئلة عن الاهتمام بالموضوع" description="نود معرفة مدى اهتمامك بالتراث والعادات" colorClass="accent">
+          <FormField control={form.control} name="interestLevel" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما مدى اهتمامك بالتعرّف على العادات والتقاليد السعودية؟" />
+              <FormControl><RadioQuestion options={["مرتفع جدًا", "مرتفع", "متوسط", "منخفض", "لا أهتم"]} field={field} testId="radio-interestLevel" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="heritageAttraction" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما أكثر ما يجذبك في التراث السعودي؟" />
+              <SelectQuestion options={["العادات الاجتماعية", "الأزياء", "الأطعمة", "القصص الشعبية", "الحِرف", "المناسبات"]} field={field} testId="select-heritageAttraction" hasOther showOther={showOther.heritageAttraction} onOther={() => setShowOther(p => ({ ...p, heritageAttraction: true }))} onBack={() => { setShowOther(p => ({ ...p, heritageAttraction: false })); field.onChange(""); }} />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="heritageVisitExperience" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل سبق لك زيارة موقع تراثي أو متحف؟ وكيف كانت تجربتك؟" />
+              <FormControl><RadioQuestion options={["تفاعلية جدًا", "جيدة", "عادية", "مملة", "لم أزر من قبل"]} field={field} testId="radio-heritageVisitExperience" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="contentEngagementReason" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما السبب الرئيسي الذي قد يجعلك تتفاعل مع محتوى عن العادات؟" />
+              <SelectQuestion options={["طريقة العرض", "وجود لعبة/تحدي", "مكافآت", "قصص مشوقة", "مشاركة مع الأصدقاء"]} field={field} testId="select-contentEngagementReason" />
+              <FormMessage />
+            </FormItem>
+          )} />
+        </SectionCard>
 
-                  return (
-                    <FormItem>
-                      <FormLabel>من أي مدينة؟ <span className="text-destructive">*</span></FormLabel>
-                      {!showOtherCity && !isOutside ? (
-                        <Select 
-                          onValueChange={(val) => {
-                            if (val === "__other__") {
-                              setShowOtherCity(true);
-                              field.onChange("");
-                            } else {
-                              field.onChange(val);
-                            }
-                          }} 
-                          value={field.value}
-                          disabled={!selectedRegion}
-                        >
-                          <FormControl>
-                            <SelectTrigger data-testid="select-city" className="bg-background">
-                              <SelectValue placeholder={selectedRegion ? "اختر المدينة" : "اختر المنطقة أولاً"} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {cities.map((city) => (
-                              <SelectItem key={city} value={city}>{city}</SelectItem>
-                            ))}
-                            <SelectItem value="__other__">أخرى (اكتب اسم المدينة)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <div className="flex gap-2">
-                          <FormControl>
-                            <Input 
-                              data-testid="input-city"
-                              placeholder="اكتب اسم المدينة..." 
-                              {...field} 
-                              className="bg-background flex-1"
-                            />
-                          </FormControl>
-                          {!isOutside && (
-                            <Button 
-                              type="button" 
-                              variant="outline" 
-                              size="sm"
-                              data-testid="button-back-city-list"
-                              onClick={() => {
-                                setShowOtherCity(false);
-                                field.onChange("");
-                              }}
-                            >
-                              العودة للقائمة
-                            </Button>
-                          )}
-                        </div>
-                      )}
-                      <FormMessage />
-                    </FormItem>
-                  );
-                }}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Section 2: Interest Questions */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-accent shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-accent/5 to-accent/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                  <Heart className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">أسئلة عن الاهتمام بالموضوع</CardTitle>
-                  <CardDescription>نود معرفة مدى اهتمامك بالتراث والعادات</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-8 pt-6">
-
-              <FormField
-                control={form.control}
-                name="interestLevel"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما مدى اهتمامك بالتعرّف على العادات والتقاليد السعودية؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-interestLevel"
-                      >
-                        {["مرتفع جدًا", "مرتفع", "متوسط", "منخفض", "لا أهتم"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-interestLevel-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="heritageAttraction"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما أكثر ما يجذبك في التراث السعودي؟</FormLabel>
-                    {!showOther.heritageAttraction ? (
-                      <Select onValueChange={(val) => {
-                        if (val === "__other__") {
-                          setShowOther(prev => ({ ...prev, heritageAttraction: true }));
-                          field.onChange("");
-                        } else {
-                          field.onChange(val);
-                        }
-                      }} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-heritageAttraction" className="bg-background">
-                            <SelectValue placeholder="اختر إجابة" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="العادات الاجتماعية">العادات الاجتماعية</SelectItem>
-                          <SelectItem value="الأزياء">الأزياء</SelectItem>
-                          <SelectItem value="الأطعمة">الأطعمة</SelectItem>
-                          <SelectItem value="القصص الشعبية">القصص الشعبية</SelectItem>
-                          <SelectItem value="الحِرف">الحِرف</SelectItem>
-                          <SelectItem value="المناسبات">المناسبات</SelectItem>
-                          <SelectItem value="__other__">أخرى</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="flex gap-2">
-                        <FormControl>
-                          <Input data-testid="input-heritageAttraction-other" placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
-                        </FormControl>
-                        <Button type="button" variant="outline" size="sm" data-testid="button-back-heritageAttraction" onClick={() => { setShowOther(prev => ({ ...prev, heritageAttraction: false })); field.onChange(""); }}>
-                          العودة للقائمة
-                        </Button>
-                      </div>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="heritageVisitExperience"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل سبق لك زيارة موقع تراثي أو متحف؟ وكيف كانت تجربتك؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-heritageVisitExperience"
-                      >
-                        {["تفاعلية جدًا", "جيدة", "عادية", "مملة", "لم أزر من قبل"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-heritageVisitExperience-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="contentEngagementReason"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما السبب الرئيسي الذي قد يجعلك تتفاعل مع محتوى عن العادات؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-contentEngagementReason" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="طريقة العرض">طريقة العرض</SelectItem>
-                        <SelectItem value="وجود لعبة/تحدي">وجود لعبة/تحدي</SelectItem>
-                        <SelectItem value="مكافآت">مكافآت</SelectItem>
-                        <SelectItem value="قصص مشوقة">قصص مشوقة</SelectItem>
-                        <SelectItem value="مشاركة مع الأصدقاء">مشاركة مع الأصدقاء</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Section 3: Game Style Preferences */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Gamepad2 className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">تفضيلات أسلوب اللعبة</CardTitle>
-                  <CardDescription>ساعدنا في تصميم تجربة اللعب المثالية</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-8 pt-6">
-
-              <FormField
-                control={form.control}
-                name="preferredGameType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>أي نوع من الألعاب تفضل داخل التطبيق؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-preferredGameType" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="مغامرات وقصص">مغامرات وقصص</SelectItem>
-                        <SelectItem value="تحديات وأسئلة">تحديات وأسئلة</SelectItem>
-                        <SelectItem value="محاكاة أدوار">محاكاة أدوار</SelectItem>
-                        <SelectItem value="تجميع نقاط ومكافآت">تجميع نقاط ومكافآت</SelectItem>
-                        <SelectItem value="منافسة مع الآخرين">منافسة مع الآخرين</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="gamePlayMode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تفضل أن تكون اللعبة فردية أم جماعية؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-gamePlayMode"
-                      >
-                        {["فردية", "جماعية", "الاثنين معًا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-gamePlayMode-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="sessionDuration"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>كم المدة المناسبة للجلسة الواحدة داخل اللعبة؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-sessionDuration"
-                      >
-                        {["5–10 دقائق", "10–20 دقيقة", "20–30 دقيقة", "أكثر من 30 دقيقة"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-sessionDuration-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="continuationMotivation"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما الذي يشجعك على الاستمرار في اللعبة؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-continuationMotivation" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="نظام مستويات">نظام مستويات</SelectItem>
-                        <SelectItem value="مكافآت رقمية">مكافآت رقمية</SelectItem>
-                        <SelectItem value="ترتيب تنافسي">ترتيب تنافسي</SelectItem>
-                        <SelectItem value="فتح مناطق جديدة">فتح مناطق جديدة</SelectItem>
-                        <SelectItem value="تخصيص شخصية">تخصيص شخصية</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="experienceStyle"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تفضل أن تكون التجربة واقعية تحاكي العادة كما هي، أم مبسطة بطريقة عصرية؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-experienceStyle"
-                      >
-                        {["واقعية جدًا", "مزيج بين الواقعي والعصري", "عصرية بالكامل"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-experienceStyle-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="challengeLevel"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما مستوى التحدي الذي تفضله؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-challengeLevel"
-                      >
-                        {["سهل", "متوسط", "صعب", "متدرج حسب التقدم"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-challengeLevel-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
+        {/* Section 3: Game Style */}
+        <SectionCard index={3} icon={Gamepad2} title="تفضيلات أسلوب اللعبة" description="ساعدنا في تصميم تجربة اللعب المثالية" colorClass="primary">
+          <FormField control={form.control} name="preferredGameType" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="أي نوع من الألعاب تفضل داخل التطبيق؟" />
+              <SelectQuestion options={["مغامرات وقصص", "تحديات وأسئلة", "محاكاة أدوار", "تجميع نقاط ومكافآت", "منافسة مع الآخرين"]} field={field} testId="select-preferredGameType" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="gamePlayMode" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تفضل أن تكون اللعبة فردية أم جماعية؟" />
+              <FormControl><RadioQuestion options={["فردية", "جماعية", "الاثنين معًا"]} field={field} testId="radio-gamePlayMode" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="sessionDuration" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="كم المدة المناسبة للجلسة الواحدة داخل اللعبة؟" />
+              <FormControl><RadioQuestion options={["5–10 دقائق", "10–20 دقيقة", "20–30 دقيقة", "أكثر من 30 دقيقة"]} field={field} testId="radio-sessionDuration" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="continuationMotivation" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما الذي يشجعك على الاستمرار في اللعبة؟" />
+              <SelectQuestion options={["نظام مستويات", "مكافآت رقمية", "ترتيب تنافسي", "فتح مناطق جديدة", "تخصيص شخصية"]} field={field} testId="select-continuationMotivation" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="experienceStyle" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تفضل أن تكون التجربة واقعية تحاكي العادة كما هي، أم مبسطة بطريقة عصرية؟" />
+              <FormControl><RadioQuestion options={["واقعية جدًا", "مزيج بين الواقعي والعصري", "عصرية بالكامل"]} field={field} testId="radio-experienceStyle" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="challengeLevel" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما مستوى التحدي الذي تفضله؟" />
+              <FormControl><RadioQuestion options={["سهل", "متوسط", "صعب", "متدرج حسب التقدم"]} field={field} testId="radio-challengeLevel" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+        </SectionCard>
 
         {/* Section 4: Cultural Passport */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-accent shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-accent/5 to-accent/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                  <Stamp className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">الجواز الثقافي</CardTitle>
-                  <CardDescription>رأيك في فكرة الجواز الثقافي</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-8 pt-6">
-
-              <FormField
-                control={form.control}
-                name="culturalPassportInterest"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تحب فكرة وجود 'جواز ثقافي' يجمع إنجازاتك في تجربة العادات؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-culturalPassportInterest"
-                      >
-                        {["نعم جدًا", "نعم", "محايد", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-culturalPassportInterest-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="passportContent"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ماذا تفضل أن يحتوي الجواز الثقافي؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-passportContent" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="أختام مناطق">أختام مناطق</SelectItem>
-                        <SelectItem value="شارات إنجاز">شارات إنجاز</SelectItem>
-                        <SelectItem value="معلومات مختصرة">معلومات مختصرة</SelectItem>
-                        <SelectItem value="قصص مرتبطة">قصص مرتبطة</SelectItem>
-                        <SelectItem value="صور رمزية">صور رمزية</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="passportRewards"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تود أن يكون الجواز مرتبطًا بمكافآت حقيقية (خصومات/فعاليات/شهادات)؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-passportRewards"
-                      >
-                        {["نعم", "لا", "ربما"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-passportRewards-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
+        <SectionCard index={4} icon={Stamp} title="الجواز الثقافي" description="رأيك في فكرة الجواز الثقافي" colorClass="accent">
+          <FormField control={form.control} name="culturalPassportInterest" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تحب فكرة وجود 'جواز ثقافي' يجمع إنجازاتك في تجربة العادات؟" />
+              <FormControl><RadioQuestion options={["نعم جدًا", "نعم", "محايد", "لا"]} field={field} testId="radio-culturalPassportInterest" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="passportContent" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ماذا تفضل أن يحتوي الجواز الثقافي؟" />
+              <SelectQuestion options={["أختام مناطق", "شارات إنجاز", "معلومات مختصرة", "قصص مرتبطة", "صور رمزية"]} field={field} testId="select-passportContent" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="passportRewards" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تود أن يكون الجواز مرتبطًا بمكافآت حقيقية (خصومات/فعاليات/شهادات)؟" />
+              <FormControl><RadioQuestion options={["نعم", "لا", "ربما"]} field={field} testId="radio-passportRewards" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+        </SectionCard>
 
         {/* Section 5: Experience & Interaction */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">التجربة والتفاعل</CardTitle>
-                  <CardDescription>كيف تفضل أن تكون تجربتك مع التطبيق</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-8 pt-6">
-
-              <FormField
-                control={form.control}
-                name="livingExperienceMethod"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما الطريقة التي تجعلك تشعر بأنك 'تعيش' العادة فعلًا؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-livingExperienceMethod" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="تقمص شخصية">تقمص شخصية</SelectItem>
-                        <SelectItem value="اتخاذ قرارات">اتخاذ قرارات</SelectItem>
-                        <SelectItem value="تفاعل صوتي">تفاعل صوتي</SelectItem>
-                        <SelectItem value="واقع معزز">واقع معزز</SelectItem>
-                        <SelectItem value="تحديات عملية">تحديات عملية</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="biggestBarrier"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما أكبر عائق قد يمنعك من استخدام التطبيق؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-biggestBarrier" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="الملل">الملل</SelectItem>
-                        <SelectItem value="صعوبة الاستخدام">صعوبة الاستخدام</SelectItem>
-                        <SelectItem value="طول المحتوى">طول المحتوى</SelectItem>
-                        <SelectItem value="ضعف المكافآت">ضعف المكافآت</SelectItem>
-                        <SelectItem value="عدم الاهتمام بالموضوع">عدم الاهتمام بالموضوع</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
+        <SectionCard index={5} icon={Sparkles} title="التجربة والتفاعل" description="كيف تفضل أن تكون تجربتك مع التطبيق" colorClass="primary">
+          <FormField control={form.control} name="livingExperienceMethod" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما الطريقة التي تجعلك تشعر بأنك 'تعيش' العادة فعلًا؟" />
+              <SelectQuestion options={["تقمص شخصية", "اتخاذ قرارات", "تفاعل صوتي", "واقع معزز", "تحديات عملية"]} field={field} testId="select-livingExperienceMethod" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="biggestBarrier" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما أكبر عائق قد يمنعك من استخدام التطبيق؟" />
+              <SelectQuestion options={["الملل", "صعوبة الاستخدام", "طول المحتوى", "ضعف المكافآت", "عدم الاهتمام بالموضوع"]} field={field} testId="select-biggestBarrier" />
+              <FormMessage />
+            </FormItem>
+          )} />
+        </SectionCard>
 
         {/* Section 6: Platform Type */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-accent shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-accent/5 to-accent/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                  <Monitor className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">نوع المنصة</CardTitle>
-                  <CardDescription>تفضيلاتك حول نوع المنصة والألعاب</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-8 pt-6">
-
-              <FormField
-                control={form.control}
-                name="platformPreference"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>كيف تفضل أن تكون اللعبة؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-platformPreference"
-                      >
-                        {["تطبيق رقمي على الجوال", "لعبة لوحية واقعية", "مزيج بين الاثنين", "لا فرق لدي"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-platformPreference-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="digitalFeatureAttraction"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>إذا كانت اللعبة رقمية، ما أكثر ميزة تجذبك فيها؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-digitalFeatureAttraction" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="رسوم متحركة">رسوم متحركة</SelectItem>
-                        <SelectItem value="أصوات ومؤثرات">أصوات ومؤثرات</SelectItem>
-                        <SelectItem value="تفاعل مباشر">تفاعل مباشر</SelectItem>
-                        <SelectItem value="منافسة أونلاين">منافسة أونلاين</SelectItem>
-                        <SelectItem value="سهولة الوصول">سهولة الوصول</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="boardGameAttraction"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>إذا كانت اللعبة لوحية، ما الذي يجذبك فيها؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-boardGameAttraction" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="اللعب مع العائلة">اللعب مع العائلة</SelectItem>
-                        <SelectItem value="أجواء اجتماعية">أجواء اجتماعية</SelectItem>
-                        <SelectItem value="ملمس وتجربة واقعية">ملمس وتجربة واقعية</SelectItem>
-                        <SelectItem value="تقليل وقت الشاشة">تقليل وقت الشاشة</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Separator className="my-4" />
-
-              <FormField
-                control={form.control}
-                name="dailyGamingHours"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>كم ساعة تقضي يوميًا على الألعاب الرقمية؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-dailyGamingHours"
-                      >
-                        {["أقل من ساعة", "1–2 ساعة", "3–4 ساعات", "أكثر من 4 ساعات", "لا ألعب ألعاب رقمية"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-dailyGamingHours-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="digitalLearningBetter"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تشعر أن الألعاب الرقمية تساعدك على التعلم أكثر من الألعاب التقليدية؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-digitalLearningBetter"
-                      >
-                        {["نعم", "لا", "حسب التصميم", "لا أعرف"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-digitalLearningBetter-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="gameChoiceFactor"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما العامل الأهم في اختيارك لنوع اللعبة؟</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-gameChoiceFactor" className="bg-background">
-                          <SelectValue placeholder="اختر إجابة" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="المرح">المرح</SelectItem>
-                        <SelectItem value="التعلم">التعلم</SelectItem>
-                        <SelectItem value="التفاعل الاجتماعي">التفاعل الاجتماعي</SelectItem>
-                        <SelectItem value="الجوائز">الجوائز</SelectItem>
-                        <SelectItem value="سهولة الاستخدام">سهولة الاستخدام</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
+        <SectionCard index={6} icon={Monitor} title="نوع المنصة" description="تفضيلاتك حول نوع المنصة والألعاب" colorClass="accent">
+          <FormField control={form.control} name="platformPreference" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="كيف تفضل أن تكون اللعبة؟" />
+              <FormControl><RadioQuestion options={["تطبيق رقمي على الجوال", "لعبة لوحية واقعية", "مزيج بين الاثنين", "لا فرق لدي"]} field={field} testId="radio-platformPreference" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="digitalFeatureAttraction" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="إذا كانت اللعبة رقمية، ما أكثر ميزة تجذبك فيها؟" />
+              <SelectQuestion options={["رسوم متحركة", "أصوات ومؤثرات", "تفاعل مباشر", "منافسة أونلاين", "سهولة الوصول"]} field={field} testId="select-digitalFeatureAttraction" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="boardGameAttraction" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="إذا كانت اللعبة لوحية، ما الذي يجذبك فيها؟" />
+              <SelectQuestion options={["اللعب مع العائلة", "أجواء اجتماعية", "ملمس وتجربة واقعية", "تقليل وقت الشاشة"]} field={field} testId="select-boardGameAttraction" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="dailyGamingHours" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="كم ساعة تقضي يوميًا على الألعاب الرقمية؟" />
+              <FormControl><RadioQuestion options={["أقل من ساعة", "1–2 ساعة", "3–4 ساعات", "أكثر من 4 ساعات", "لا ألعب ألعاب رقمية"]} field={field} testId="radio-dailyGamingHours" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="digitalLearningBetter" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تشعر أن الألعاب الرقمية تساعدك على التعلم أكثر من الألعاب التقليدية؟" />
+              <FormControl><RadioQuestion options={["نعم", "لا", "حسب التصميم", "لا أعرف"]} field={field} testId="radio-digitalLearningBetter" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="gameChoiceFactor" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما العامل الأهم في اختيارك لنوع اللعبة؟" />
+              <SelectQuestion options={["المرح", "التعلم", "التفاعل الاجتماعي", "الجوائز", "سهولة الاستخدام"]} field={field} testId="select-gameChoiceFactor" />
+              <FormMessage />
+            </FormItem>
+          )} />
+        </SectionCard>
 
         {/* Section 7: FIFA World Cup 2034 */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Trophy className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">كأس العالم 2034</CardTitle>
-                  <CardDescription>رأيك حول تجربة كأس العالم في المملكة العربية السعودية</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-8 pt-6">
+        <SectionCard index={7} icon={Trophy} title="كأس العالم 2034" description="رأيك حول تجربة كأس العالم في المملكة العربية السعودية" colorClass="primary">
+          <FormField control={form.control} name="worldCupInterest" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما مدى اهتمامك بمتابعة أو حضور كأس العالم 2034 في المملكة؟" />
+              <FormControl><RadioQuestion options={["مرتفع جدًا", "مرتفع", "متوسط", "منخفض", "لا أهتم"]} field={field} testId="radio-worldCupInterest" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupCulturalVisit" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل ترى أن استضافة المملكة لكأس العالم 2034 تزيد رغبتك في زيارة مواقع ثقافية وتراثية أثناء رحلتك؟" />
+              <FormControl><RadioQuestion options={["نعم جدًا", "نعم", "ربما", "لا"]} field={field} testId="radio-worldCupCulturalVisit" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupGameVersion" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تفضل وجود نسخة خاصة من اللعبة مرتبطة بكأس العالم 2034؟" />
+              <FormControl><RadioQuestion options={["نعم", "لا", "لا يهمني"]} field={field} testId="radio-worldCupGameVersion" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupContentType" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما نوع المحتوى الذي تود رؤيته ضمن تجربة مرتبطة بكأس العالم؟" />
+              <SelectQuestion options={["تحديات مرتبطة بالمدن المستضيفة", "معلومات عن ثقافة كل منطقة", "قصص عن الضيافة السعودية", "مسابقات بين مشجعي الدول", "خرائط تفاعلية للملاعب والمعالم"]} field={field} testId="select-worldCupContentType" hasOther showOther={showOther.worldCupContentType} onOther={() => setShowOther(p => ({ ...p, worldCupContentType: true }))} onBack={() => { setShowOther(p => ({ ...p, worldCupContentType: false })); field.onChange(""); }} />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupCulturalStamps" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تحفزك فكرة جمع 'أختام ثقافية' عند زيارة مدن كأس العالم؟" />
+              <FormControl><RadioQuestion options={["نعم جدًا", "نعم", "محايد", "لا"]} field={field} testId="radio-worldCupCulturalStamps" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupBesideMatches" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="عند زيارتك للمملكة خلال كأس العالم، ما الذي تبحث عنه بجانب حضور المباريات؟" />
+              <SelectQuestion options={["تجارب ثقافية", "فعاليات ترفيهية", "مطاعم وأطعمة محلية", "جولات سياحية", "تسوق", "لا أهتم بغير المباريات"]} field={field} testId="select-worldCupBesideMatches" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupAppSuggestions" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تفضل أن يقترح لك التطبيق أنشطة وتجارب قريبة من الملاعب قبل أو بعد المباراة؟" />
+              <FormControl><RadioQuestion options={["نعم", "لا", "ربما"]} field={field} testId="radio-worldCupAppSuggestions" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupRealRewards" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تحفزك مكافآت حقيقية (خصومات – دخول فعاليات – هدايا تذكارية) مقابل إكمال تحديات ثقافية أثناء كأس العالم؟" />
+              <FormControl><RadioQuestion options={["نعم جدًا", "نعم", "ربما", "لا"]} field={field} testId="radio-worldCupRealRewards" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupReturnVisit" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تعتقد أن تجربتك الثقافية خلال كأس العالم قد تؤثر على قرارك بزيارة المملكة مرة أخرى مستقبلًا؟" />
+              <FormControl><RadioQuestion options={["نعم", "ربما", "لا"]} field={field} testId="radio-worldCupReturnVisit" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupFanCompetition" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تحب فكرة تنافس مشجعي الدول المختلفة في تحديات ثقافية أثناء كأس العالم؟" />
+              <FormControl><RadioQuestion options={["نعم جدًا", "نعم", "محايد", "لا"]} field={field} testId="radio-worldCupFanCompetition" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupCulturalElement" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما العنصر الثقافي الذي ترغب في اكتشافه أكثر خلال كأس العالم؟" />
+              <SelectQuestion options={["الضيافة", "الفنون", "الموسيقى", "العادات الاجتماعية", "التراث المعماري", "المهرجانات"]} field={field} testId="select-worldCupCulturalElement" hasOther showOther={showOther.worldCupCulturalElement} onOther={() => setShowOther(p => ({ ...p, worldCupCulturalElement: true }))} onBack={() => { setShowOther(p => ({ ...p, worldCupCulturalElement: false })); field.onChange(""); }} />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="worldCupExperienceDepth" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل تفضل أن تكون التجربة الثقافية المرتبطة بكأس العالم سريعة ومختصرة، أم متعمقة وتفصيلية؟" />
+              <FormControl><RadioQuestion options={["سريعة ومختصرة", "متوسطة", "متعمقة", "حسب الوقت المتاح"]} field={field} testId="radio-worldCupExperienceDepth" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+        </SectionCard>
 
-              <FormField
-                control={form.control}
-                name="worldCupInterest"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما مدى اهتمامك بمتابعة أو حضور كأس العالم 2034 في المملكة؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupInterest"
-                      >
-                        {["مرتفع جدًا", "مرتفع", "متوسط", "منخفض", "لا أهتم"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupInterest-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+        {/* Section 8: Open-ended */}
+        <SectionCard index={8} icon={MessageSquare} title="رأيك يهمنا" description="شاركنا أفكارك ومقترحاتك بحرية (اختياري)" colorClass="accent">
+          <FormField control={form.control} name="storyExperienceOpinion" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل ربط القصة بتجربة (مثلاً شرب القهوة مع شرح معناها) يجعل الثقافة أسهل للفهم؟" required={false} />
+              <FormControl><RadioQuestion options={["نعم", "لا"]} field={field} testId="radio-storyExperienceOpinion" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="improvementSuggestion" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="برأيك، كيف يمكن تحسين فكرة لعبة عن العادات والتقاليد السعودية لتكون أكثر جذبًا لك؟" required={false} />
+              <FormControl>
+                <Textarea data-testid="textarea-improvementSuggestion" placeholder="اكتب رأيك هنا..." className="bg-white min-h-[100px] resize-y text-sm mt-2" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="recommendationReason" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="ما الذي قد يجعلك توصي بهذه اللعبة للآخرين؟" required={false} />
+              <FormControl>
+                <Textarea data-testid="textarea-recommendationReason" placeholder="اكتب رأيك هنا..." className="bg-white min-h-[100px] resize-y text-sm mt-2" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+        </SectionCard>
 
-              <FormField
-                control={form.control}
-                name="worldCupCulturalVisit"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل ترى أن استضافة المملكة لكأس العالم 2034 تزيد رغبتك في زيارة مواقع ثقافية وتراثية أثناء رحلتك؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupCulturalVisit"
-                      >
-                        {["نعم جدًا", "نعم", "ربما", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupCulturalVisit-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupGameVersion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تفضل وجود نسخة خاصة من اللعبة مرتبطة بكأس العالم 2034؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupGameVersion"
-                      >
-                        {["نعم", "لا", "لا يهمني"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupGameVersion-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupContentType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما نوع المحتوى الذي تود رؤيته ضمن تجربة مرتبطة بكأس العالم؟</FormLabel>
-                    {!showOther.worldCupContentType ? (
-                      <Select onValueChange={(val) => {
-                        if (val === "__other__") {
-                          setShowOther(prev => ({ ...prev, worldCupContentType: true }));
-                          field.onChange("");
-                        } else {
-                          field.onChange(val);
-                        }
-                      }} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-worldCupContentType" className="bg-background">
-                            <SelectValue placeholder="اختر إجابة" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="تحديات مرتبطة بالمدن المستضيفة">تحديات مرتبطة بالمدن المستضيفة</SelectItem>
-                          <SelectItem value="معلومات عن ثقافة كل منطقة">معلومات عن ثقافة كل منطقة</SelectItem>
-                          <SelectItem value="قصص عن الضيافة السعودية">قصص عن الضيافة السعودية</SelectItem>
-                          <SelectItem value="مسابقات بين مشجعي الدول">مسابقات بين مشجعي الدول</SelectItem>
-                          <SelectItem value="خرائط تفاعلية للملاعب والمعالم">خرائط تفاعلية للملاعب والمعالم</SelectItem>
-                          <SelectItem value="__other__">أخرى</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="flex gap-2">
-                        <FormControl>
-                          <Input data-testid="input-worldCupContentType-other" placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
-                        </FormControl>
-                        <Button type="button" variant="outline" size="sm" data-testid="button-back-worldCupContentType" onClick={() => { setShowOther(prev => ({ ...prev, worldCupContentType: false })); field.onChange(""); }}>
-                          العودة للقائمة
-                        </Button>
-                      </div>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupCulturalStamps"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تحفزك فكرة جمع "أختام ثقافية" عند زيارة مدن كأس العالم؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupCulturalStamps"
-                      >
-                        {["نعم جدًا", "نعم", "محايد", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupCulturalStamps-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupBesideMatches"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>عند زيارتك للمملكة خلال كأس العالم، ما الذي تبحث عنه بجانب حضور المباريات؟</FormLabel>
-                    {!showOther.worldCupBesideMatches ? (
-                      <Select onValueChange={(val) => {
-                        if (val === "__other__") {
-                          setShowOther(prev => ({ ...prev, worldCupBesideMatches: true }));
-                          field.onChange("");
-                        } else {
-                          field.onChange(val);
-                        }
-                      }} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-worldCupBesideMatches" className="bg-background">
-                            <SelectValue placeholder="اختر إجابة" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="تجارب ثقافية">تجارب ثقافية</SelectItem>
-                          <SelectItem value="فعاليات ترفيهية">فعاليات ترفيهية</SelectItem>
-                          <SelectItem value="مطاعم وأطعمة محلية">مطاعم وأطعمة محلية</SelectItem>
-                          <SelectItem value="جولات سياحية">جولات سياحية</SelectItem>
-                          <SelectItem value="تسوق">تسوق</SelectItem>
-                          <SelectItem value="لا أهتم بغير المباريات">لا أهتم بغير المباريات</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="flex gap-2">
-                        <FormControl>
-                          <Input data-testid="input-worldCupBesideMatches-other" placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
-                        </FormControl>
-                        <Button type="button" variant="outline" size="sm" data-testid="button-back-worldCupBesideMatches" onClick={() => { setShowOther(prev => ({ ...prev, worldCupBesideMatches: false })); field.onChange(""); }}>
-                          العودة للقائمة
-                        </Button>
-                      </div>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupAppSuggestions"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تفضل أن يقترح لك التطبيق أنشطة وتجارب قريبة من الملاعب قبل أو بعد المباراة؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupAppSuggestions"
-                      >
-                        {["نعم", "لا", "ربما"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupAppSuggestions-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupRealRewards"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تحفزك مكافآت حقيقية (خصومات – دخول فعاليات – هدايا تذكارية) مقابل إكمال تحديات ثقافية أثناء كأس العالم؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupRealRewards"
-                      >
-                        {["نعم جدًا", "نعم", "ربما", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupRealRewards-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupReturnVisit"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تعتقد أن تجربتك الثقافية خلال كأس العالم قد تؤثر على قرارك بزيارة المملكة مرة أخرى مستقبلًا؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupReturnVisit"
-                      >
-                        {["نعم", "ربما", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupReturnVisit-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupFanCompetition"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تحب فكرة تنافس مشجعي الدول المختلفة في تحديات ثقافية أثناء كأس العالم؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupFanCompetition"
-                      >
-                        {["نعم جدًا", "نعم", "محايد", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupFanCompetition-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupCulturalElement"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما العنصر الثقافي الذي ترغب في اكتشافه أكثر خلال كأس العالم؟</FormLabel>
-                    {!showOther.worldCupCulturalElement ? (
-                      <Select onValueChange={(val) => {
-                        if (val === "__other__") {
-                          setShowOther(prev => ({ ...prev, worldCupCulturalElement: true }));
-                          field.onChange("");
-                        } else {
-                          field.onChange(val);
-                        }
-                      }} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-worldCupCulturalElement" className="bg-background">
-                            <SelectValue placeholder="اختر إجابة" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="الضيافة">الضيافة</SelectItem>
-                          <SelectItem value="الفنون">الفنون</SelectItem>
-                          <SelectItem value="الموسيقى">الموسيقى</SelectItem>
-                          <SelectItem value="العادات الاجتماعية">العادات الاجتماعية</SelectItem>
-                          <SelectItem value="التراث المعماري">التراث المعماري</SelectItem>
-                          <SelectItem value="المهرجانات">المهرجانات</SelectItem>
-                          <SelectItem value="__other__">أخرى</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="flex gap-2">
-                        <FormControl>
-                          <Input data-testid="input-worldCupCulturalElement-other" placeholder="اكتب إجابتك..." {...field} className="bg-background flex-1" />
-                        </FormControl>
-                        <Button type="button" variant="outline" size="sm" data-testid="button-back-worldCupCulturalElement" onClick={() => { setShowOther(prev => ({ ...prev, worldCupCulturalElement: false })); field.onChange(""); }}>
-                          العودة للقائمة
-                        </Button>
-                      </div>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="worldCupExperienceDepth"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل تفضل أن تكون التجربة الثقافية المرتبطة بكأس العالم سريعة ومختصرة، أم متعمقة وتفصيلية؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-worldCupExperienceDepth"
-                      >
-                        {["سريعة ومختصرة", "متوسطة", "متعمقة", "حسب الوقت المتاح"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-worldCupExperienceDepth-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Section 8: Open-ended Questions */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
-          <Card className="border-r-4 border-r-primary shadow-md overflow-hidden">
-            <CardHeader className="bg-gradient-to-l from-primary/5 to-primary/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <MessageSquare className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl text-primary">رأيك يهمنا</CardTitle>
-                  <CardDescription>شاركنا أفكارك ومقترحاتك بحرية</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-8 pt-6">
-
-              <FormField
-                control={form.control}
-                name="storyExperienceOpinion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل ربط القصة بتجربة (مثلاً شرب القهوة مع شرح معناها) يجعل الثقافة أسهل للفهم؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                        data-testid="radio-storyExperienceOpinion"
-                      >
-                        {["نعم", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} data-testid={`radio-storyExperienceOpinion-${val}`} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="improvementSuggestion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>برأيك، كيف يمكن تحسين فكرة لعبة عن العادات والتقاليد السعودية لتكون أكثر جذبًا لك؟</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        data-testid="textarea-improvementSuggestion"
-                        placeholder="اكتب رأيك هنا..."
-                        className="bg-background min-h-[120px] resize-y"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="recommendationReason"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ما الذي قد يجعلك توصي بهذه اللعبة للآخرين؟</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        data-testid="textarea-recommendationReason"
-                        placeholder="اكتب رأيك هنا..."
-                        className="bg-background min-h-[120px] resize-y"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Submit Button */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} transition={{ duration: 0.5 }}>
+        {/* Submit */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
           <Button 
             type="submit" 
             size="lg" 
-            className="w-full text-lg py-6 gap-3 bg-primary hover:bg-primary/90 shadow-lg"
+            className="w-full text-base py-6 gap-3 bg-gradient-to-l from-primary to-emerald-600 hover:from-primary/90 hover:to-emerald-600/90 text-white shadow-lg rounded-xl"
             data-testid="button-submit-survey2"
+            disabled={isSubmitting}
           >
-            <Send className="w-5 h-5" />
-            إرسال الاستبيان
+            {isSubmitting ? (
+              <span className="animate-spin w-5 h-5 border-2 border-white/30 border-t-white rounded-full" />
+            ) : (
+              <Send className="w-5 h-5" />
+            )}
+            {isSubmitting ? "جاري الإرسال..." : "إرسال الاستبيان"}
           </Button>
+          <p className="text-center text-xs text-muted-foreground mt-3">
+            شكرًا لوقتك ومشاركتك القيمة
+          </p>
         </motion.div>
 
       </form>

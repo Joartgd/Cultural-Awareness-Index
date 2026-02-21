@@ -1,63 +1,88 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Survey2Form } from "@/components/Survey2Form";
-import { Gamepad2, BookOpen, Sparkles } from "lucide-react";
+import { Gamepad2, Globe, Trophy, Users, ChevronDown } from "lucide-react";
 
 export default function Survey2Home() {
+  const [responseCount, setResponseCount] = useState(0);
+
+  useEffect(() => {
+    fetch("/api/survey2/count")
+      .then(res => res.json())
+      .then(data => setResponseCount(data.count || 0))
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="relative w-full overflow-hidden bg-gradient-to-b from-primary/15 via-accent/10 to-background">
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238B5E3C' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
+      <div className="relative w-full overflow-hidden hero-gradient text-white">
+        <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='40' cy='40' r='2'/%3E%3Ccircle cx='0' cy='0' r='2'/%3E%3Ccircle cx='80' cy='0' r='2'/%3E%3Ccircle cx='0' cy='80' r='2'/%3E%3Ccircle cx='80' cy='80' r='2'/%3E%3C/g%3E%3C/svg%3E\")" }} />
         
-        <div className="relative z-10 container mx-auto px-4 py-16 md:py-24 flex flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="w-20 h-20 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center mb-6"
-          >
-            <Gamepad2 className="w-10 h-10 text-primary" />
-          </motion.div>
+        <div className="relative z-10 container mx-auto px-4 py-16 md:py-24">
+          <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6 }}
+              className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center mb-6 shadow-lg"
+            >
+              <Gamepad2 className="w-8 h-8 md:w-10 md:h-10 text-white" />
+            </motion.div>
 
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="text-3xl md:text-5xl font-bold text-primary mb-4"
-          >
-            تحليل توجهات المستخدمين نحو الألعاب الثقافية الرقمية
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-base md:text-lg text-foreground/70 max-w-xl font-medium mb-8"
-          >
-            شاركنا رأيك في تصميم تجربة لعبة تفاعلية تعكس التراث والعادات السعودية
-          </motion.p>
+            <motion.h1 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight"
+            >
+              تحليل توجهات المستخدمين نحو
+              <br />
+              <span className="text-amber-300">الألعاب الثقافية الرقمية</span>
+            </motion.h1>
+            
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.25 }}
+              className="text-sm md:text-base text-white/80 max-w-xl font-medium mb-8 leading-relaxed"
+            >
+              شاركنا رأيك في تصميم تجربة لعبة تفاعلية تعكس التراث والعادات السعودية
+              <br className="hidden md:block" />
+              مع قسم خاص عن كأس العالم 2034
+            </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.4 }}
-            className="grid grid-cols-3 gap-4 md:gap-8 max-w-md w-full"
-          >
-            <div className="flex flex-col items-center gap-2 p-3 rounded-xl bg-card/60 border border-border/50">
-              <Gamepad2 className="w-6 h-6 text-accent" />
-              <span className="text-xs text-foreground/60 font-medium">تفضيلات اللعب</span>
-            </div>
-            <div className="flex flex-col items-center gap-2 p-3 rounded-xl bg-card/60 border border-border/50">
-              <BookOpen className="w-6 h-6 text-primary" />
-              <span className="text-xs text-foreground/60 font-medium">الجواز الثقافي</span>
-            </div>
-            <div className="flex flex-col items-center gap-2 p-3 rounded-xl bg-card/60 border border-border/50">
-              <Sparkles className="w-6 h-6 text-accent" />
-              <span className="text-xs text-foreground/60 font-medium">تجربة تفاعلية</span>
-            </div>
-          </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.4 }}
+              className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 w-full max-w-lg"
+            >
+              {[
+                { icon: Gamepad2, label: "تفضيلات اللعب", color: "bg-white/15" },
+                { icon: Globe, label: "الجواز الثقافي", color: "bg-white/15" },
+                { icon: Trophy, label: "كأس العالم 2034", color: "bg-amber-400/20" },
+                { icon: Users, label: `${responseCount} مشارك`, color: "bg-white/15" },
+              ].map((item, i) => (
+                <div key={i} className={`flex flex-col items-center gap-2 p-3 rounded-xl ${item.color} backdrop-blur-sm border border-white/10`}>
+                  <item.icon className="w-5 h-5 text-white/90" />
+                  <span className="text-[11px] md:text-xs text-white/80 font-medium">{item.label}</span>
+                </div>
+              ))}
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 1 }}
+              className="mt-10"
+            >
+              <ChevronDown className="w-6 h-6 text-white/50 animate-bounce" />
+            </motion.div>
+          </div>
         </div>
       </div>
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 md:py-12">
         <Survey2Form />
       </main>
     </div>
