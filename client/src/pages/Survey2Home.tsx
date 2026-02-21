@@ -37,9 +37,7 @@ export default function Survey2Home() {
               transition={{ duration: 0.7, delay: 0.25 }}
               className="text-sm md:text-base text-white/80 max-w-xl font-medium mb-8 leading-relaxed"
             >
-              شاركنا رأيك في تصميم تجربة لعبة تفاعلية تعكس التراث والعادات السعودية
-              <br className="hidden md:block" />
-              مع قسم خاص عن كأس العالم 2034
+              يهدف هذا الاستبيان إلى قياس آرائكم حول تصميم تجربة لعبة تفاعلية تعكس التراث والعادات السعودية بالتزامن مع استضافة المملكة لكأس العالم 2034، واستكشاف مدى جاذبيتها وإسهامها في تعزيز التجربة الثقافية للزوار والمجتمع.
             </motion.p>
 
             <motion.div
