@@ -961,12 +961,21 @@ export function Survey2Form() {
                   <FormItem>
                     <FormLabel>هل ربط القصة بتجربة (مثلاً شرب القهوة مع شرح معناها) يجعل الثقافة أسهل للفهم؟</FormLabel>
                     <FormControl>
-                      <Textarea
-                        data-testid="textarea-storyExperienceOpinion"
-                        placeholder="اكتب رأيك هنا..."
-                        className="bg-background min-h-[120px] resize-y"
-                        {...field}
-                      />
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                        data-testid="radio-storyExperienceOpinion"
+                      >
+                        {["نعم", "لا"].map((val) => (
+                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
+                            <FormControl>
+                              <RadioGroupItem value={val} data-testid={`radio-storyExperienceOpinion-${val}`} />
+                            </FormControl>
+                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </RadioGroup>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

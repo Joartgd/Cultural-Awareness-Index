@@ -264,25 +264,12 @@ export default function Survey2Dashboard() {
                   <BarChartCard title="العامل الأهم في اختيار اللعبة" data={charts.choiceFactorData} dataTestId="chart2-factor" />
                 </div>
 
-                <h3 className="text-lg font-bold text-primary">الإجابات المفتوحة</h3>
-                <div className="grid grid-cols-1 gap-4">
-                  <Card data-testid="open-story-experience">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base">هل ربط القصة بتجربة يجعل الثقافة أسهل للفهم؟</CardTitle>
-                    </CardHeader>
-                    <CardContent className="max-h-[300px] overflow-y-auto space-y-2">
-                      {responses.filter(r => r.storyExperienceOpinion).length === 0 ? (
-                        <p className="text-sm text-muted-foreground text-center py-4">لا توجد إجابات بعد</p>
-                      ) : (
-                        responses.filter(r => r.storyExperienceOpinion).map((r, i) => (
-                          <div key={i} className="p-3 rounded-lg bg-secondary/30 text-sm text-foreground/80 border border-border/50">
-                            {r.storyExperienceOpinion}
-                          </div>
-                        ))
-                      )}
-                    </CardContent>
-                  </Card>
+                <h3 className="text-lg font-bold text-primary">ربط القصة بالتجربة</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <PieChartCard title="هل ربط القصة بتجربة يجعل الثقافة أسهل للفهم؟" data={countBy(responses, "storyExperienceOpinion")} dataTestId="chart2-story-experience" />
                 </div>
+
+                <h3 className="text-lg font-bold text-primary">الإجابات المفتوحة</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Card data-testid="open-improvement">
                     <CardHeader className="pb-2">
