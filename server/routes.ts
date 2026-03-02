@@ -91,6 +91,7 @@ export async function registerRoutes(
         knowledgeLevel: "مستوى المعرفة",
         identityRepresentation: "تمثيل الهوية",
         mostImportantHabit: "أهم عادة",
+        lackOfCulturalMeans: "قلة الوسائل الداعمة لنشر العادات",
         understandingScore: "فهم العادات",
         coffeeReasonScore: "فهم رمز القهوة",
         educationScore: "تقييم التعليم والإعلام",

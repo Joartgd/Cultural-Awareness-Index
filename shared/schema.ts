@@ -14,6 +14,7 @@ export const surveyResponses = pgTable("survey_responses", {
   knowledgeLevel: text("knowledge_level").notNull(),
   identityRepresentation: text("identity_representation").notNull(),
   mostImportantHabit: text("most_important_habit").notNull(),
+  lackOfCulturalMeans: text("lack_of_cultural_means"),
   understandingScore: integer("understanding_score").notNull(),
   coffeeReasonScore: integer("coffee_reason_score").notNull(),
   educationScore: integer("education_score").notNull(),
