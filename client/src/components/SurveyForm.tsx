@@ -38,7 +38,6 @@ const formSchema = z.object({
   knowledgeLevel: z.string({ required_error: "مطلوب" }),
   identityRepresentation: z.string({ required_error: "مطلوب" }),
   mostImportantHabit: z.string({ required_error: "مطلوب" }),
-  lackOfCulturalMeans: z.string({ required_error: "مطلوب" }),
   understandingScore: z.coerce.number().min(1).max(5),
   coffeeReasonScore: z.coerce.number().min(1).max(5),
   educationScore: z.coerce.number().min(1).max(5),
@@ -334,33 +333,6 @@ export function SurveyForm() {
                         <SelectItem value="جميع ماسبق">جميع ماسبق</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="lackOfCulturalMeans"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>هل توجد قلة في الوسائل الداعمة لنشر العادات الثقافية بالمملكة العربية السعودية؟</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex flex-col space-y-1"
-                      >
-                        {["نعم", "لا"].map((val) => (
-                          <FormItem key={val} className="flex items-center space-x-3 space-x-reverse">
-                            <FormControl>
-                              <RadioGroupItem value={val} />
-                            </FormControl>
-                            <FormLabel className="font-normal cursor-pointer text-foreground/80">{val}</FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

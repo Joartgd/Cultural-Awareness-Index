@@ -149,6 +149,7 @@ export default function Survey2Dashboard() {
       heritageAttractionData: countBy(responses, "heritageAttraction"),
       heritageVisitData: countBy(responses, "heritageVisitExperience"),
       engagementReasonData: countBy(responses, "contentEngagementReason"),
+      lackOfCulturalMeansData: countBy(responses.filter(r => r.lackOfCulturalMeans), "lackOfCulturalMeans"),
       gameTypeData: countBy(responses, "preferredGameType"),
       playModeData: countBy(responses, "gamePlayMode"),
       sessionDurationData: countBy(responses, "sessionDuration"),
@@ -253,6 +254,7 @@ export default function Survey2Dashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <PieChartCard title="تجربة زيارة المواقع التراثية" data={charts.heritageVisitData} dataTestId="chart2-visit" />
                   <BarChartCard title="سبب التفاعل مع المحتوى" data={charts.engagementReasonData} dataTestId="chart2-engagement" />
+                  <PieChartCard title="قلة الوسائل الداعمة لنشر العادات الثقافية" data={charts.lackOfCulturalMeansData} dataTestId="chart2-lack-cultural" />
                 </div>
 
                 <h3 className="text-lg font-bold text-primary">تفضيلات أسلوب اللعبة</h3>

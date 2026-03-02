@@ -54,6 +54,7 @@ const formSchema = z.object({
   dailyGamingHours: z.string({ required_error: "مطلوب" }),
   digitalLearningBetter: z.string({ required_error: "مطلوب" }),
   gameChoiceFactor: z.string({ required_error: "مطلوب" }),
+  lackOfCulturalMeans: z.string({ required_error: "مطلوب" }),
   worldCupInterest: z.string({ required_error: "مطلوب" }),
   worldCupCulturalVisit: z.string({ required_error: "مطلوب" }),
   worldCupGameVersion: z.string({ required_error: "مطلوب" }),
@@ -360,6 +361,13 @@ export function Survey2Form() {
             <FormItem>
               <QuestionLabel num={q()} text="ما السبب الرئيسي الذي قد يجعلك تتفاعل مع محتوى عن العادات؟" />
               <SelectQuestion options={["طريقة العرض", "وجود لعبة/تحدي", "مكافآت", "قصص مشوقة", "مشاركة مع الأصدقاء"]} field={field} testId="select-contentEngagementReason" />
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="lackOfCulturalMeans" render={({ field }) => (
+            <FormItem>
+              <QuestionLabel num={q()} text="هل توجد قلة في الوسائل الداعمة لنشر العادات الثقافية بالمملكة العربية السعودية؟" />
+              <FormControl><RadioQuestion options={["نعم", "لا"]} field={field} testId="radio-lackOfCulturalMeans" /></FormControl>
               <FormMessage />
             </FormItem>
           )} />

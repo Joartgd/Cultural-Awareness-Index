@@ -117,7 +117,6 @@ export default function Dashboard() {
     const regionData = countBy(responses, "region");
     const knowledgeLevelData = countBy(responses, "knowledgeLevel");
     const habitData = countBy(responses, "mostImportantHabit");
-    const lackOfCulturalMeansData = countBy(responses.filter(r => r.lackOfCulturalMeans), "lackOfCulturalMeans");
     const habitsDisappearingData = countBy(responses, "habitsDisappearing");
     const newGenInterestData = countBy(responses, "newGenInterest");
     const visualStyleData = countBy(responses, "preferredVisualStyle");
@@ -136,7 +135,7 @@ export default function Dashboard() {
 
     return {
       genderData, ageData, regionData, knowledgeLevelData,
-      habitData, lackOfCulturalMeansData, habitsDisappearingData, newGenInterestData,
+      habitData, habitsDisappearingData, newGenInterestData,
       visualStyleData, culturalElementData, preservationData,
       touristClarityData, touristExperienceData, visualImportanceData,
       introMethodData, radarData,
@@ -229,7 +228,6 @@ export default function Dashboard() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <PieChartCard title="قلة الوسائل الداعمة لنشر العادات الثقافية" data={charts.lackOfCulturalMeansData} dataTestId="chart-lack-cultural" />
                   <PieChartCard title="هل تختفي العادات؟" data={charts.habitsDisappearingData} dataTestId="chart-disappearing" />
                   <PieChartCard title="اهتمام الجيل الجديد" data={charts.newGenInterestData} dataTestId="chart-newgen" />
                   <PieChartCard title="وضوح الثقافة للسياح" data={charts.touristClarityData} dataTestId="chart-clarity" />
